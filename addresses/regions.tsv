@@ -1,0 +1,29 @@
+# The regions: ISO 3166-2 code, the map it is in at download.openstreetmap.fr, its name in uk, ru, en, de, es, fr, hi, ja, zh.
+# Kyiv is taken from the map of the region around it: the city's own lacks the city's border.
+UA-05	vinnytsia_oblast	Вінницька область	Винницкая область	Vinnytsia Oblast	Oblast Winnyzja	Óblast de Vinnytsia	Oblast de Vinnytsia	विन्नित्सिया ओब्लास्ट	ヴィーンヌィツャ州	文尼察州
+UA-07	volyn_oblast	Волинська область	Волынская область	Volyn Oblast	Oblast Wolhynien	Óblast de Volinia	Oblast de Volhynie	वोलिन ओब्लास्ट	ヴォルィーニ州	沃伦州
+UA-09	luhansk_oblast	Луганська область	Луганская область	Luhansk Oblast	Oblast Luhansk	Óblast de Luhansk	Oblast de Louhansk	लुहान्स्क ओब्लास्ट	ルハーンシク州	卢甘斯克州
+UA-12	dnipropetrovsk_oblast	Дніпропетровська область	Днепропетровская область	Dnipropetrovsk Oblast	Oblast Dnipropetrowsk	Óblast de Dnipropetrovsk	Oblast de Dnipropetrovsk	द्निप्रोपेत्रोव्स्क ओब्लास्ट	ドニプロペトロウシク州	第聂伯罗彼得罗夫斯克州
+UA-14	donetsk_oblast	Донецька область	Донецкая область	Donetsk Oblast	Oblast Donezk	Óblast de Donetsk	Oblast de Donetsk	दोनेत्स्क ओब्लास्ट	ドネツィク州	顿涅茨克州
+UA-18	zhytomyr_oblast	Житомирська область	Житомирская область	Zhytomyr Oblast	Oblast Schytomyr	Óblast de Zhytomyr	Oblast de Jytomyr	ज़ितोमिर ओब्लास्ट	ジトームィル州	日托米尔州
+UA-21	zakarpattia_oblast	Закарпатська область	Закарпатская область	Zakarpattia Oblast	Oblast Transkarpatien	Óblast de Zakarpatia	Oblast de Transcarpatie	ज़कारपात्तिया ओब्लास्ट	ザカルパッチャ州	外喀尔巴阡州
+UA-23	zaporizhia_oblast	Запорізька область	Запорожская область	Zaporizhzhia Oblast	Oblast Saporischschja	Óblast de Zaporiyia	Oblast de Zaporijjia	ज़ापोरिज़्ज़िया ओब्लास्ट	ザポリージャ州	扎波罗热州
+UA-26	ivano-frankivsk_oblast	Івано-Франківська область	Ивано-Франковская область	Ivano-Frankivsk Oblast	Oblast Iwano-Frankiwsk	Óblast de Ivano-Frankivsk	Oblast d’Ivano-Frankivsk	इवानो-फ्रैंकिव्स्क ओब्लास्ट	イヴァーノ＝フランキーウシク州	伊万诺-弗兰科夫斯克州
+UA-30	kiev_oblast	Київ	Киев	Kyiv	Kyjiw	Kiev	Kyiv	कीव	キーウ	基辅
+UA-32	kiev_oblast	Київська область	Киевская область	Kyiv Oblast	Oblast Kyjiw	Óblast de Kiev	Oblast de Kyiv	कीव ओब्लास्ट	キーウ州	基辅州
+UA-35	kirovohrad_oblast	Кіровоградська область	Кировоградская область	Kirovohrad Oblast	Oblast Kirowohrad	Óblast de Kirovogrado	Oblast de Kirovohrad	किरोवोह्राद ओब्लास्ट	キロヴォフラード州	基洛沃格勒州
+UA-40	sevastopol	Севастополь	Севастополь	Sevastopol	Sewastopol	Sebastopol	Sébastopol	सेवस्तोपोल	セヴァストポリ	塞瓦斯托波尔
+UA-43	crimea	Автономна Республіка Крим	Автономная Республика Крым	Autonomous Republic of Crimea	Autonome Republik Krim	República Autónoma de Crimea	République autonome de Crimée	क्रीमिया स्वायत्त गणराज्य	クリミア自治共和国	克里米亚自治共和国
+UA-46	lviv_oblast	Львівська область	Львовская область	Lviv Oblast	Oblast Lwiw	Óblast de Leópolis	Oblast de Lviv	ल्वीव ओब्लास्ट	リヴィウ州	利沃夫州
+UA-48	mykolaiv_oblast	Миколаївська область	Николаевская область	Mykolaiv Oblast	Oblast Mykolajiw	Óblast de Mykolaiv	Oblast de Mykolaïv	मिकोलाइव ओब्लास्ट	ムィコラーイウ州	尼古拉耶夫州
+UA-51	odessa_oblast	Одеська область	Одесская область	Odesa Oblast	Oblast Odessa	Óblast de Odesa	Oblast d’Odessa	ओडेसा ओब्लास्ट	オデーサ州	敖德萨州
+UA-53	poltava_oblast	Полтавська область	Полтавская область	Poltava Oblast	Oblast Poltawa	Óblast de Poltava	Oblast de Poltava	पोल्टावा ओब्लास्ट	ポルタヴァ州	波尔塔瓦州
+UA-56	rivne_oblast	Рівненська область	Ровненская область	Rivne Oblast	Oblast Riwne	Óblast de Rivne	Oblast de Rivne	रिव्ने ओब्लास्ट	リウネ州	罗夫诺州
+UA-59	sumy_oblast	Сумська область	Сумская область	Sumy Oblast	Oblast Sumy	Óblast de Sumy	Oblast de Soumy	सूमी ओब्लास्ट	スームィ州	苏梅州
+UA-61	ternopil_oblast	Тернопільська область	Тернопольская область	Ternopil Oblast	Oblast Ternopil	Óblast de Ternópil	Oblast de Ternopil	तेर्नोपिल ओब्लास्ट	テルノーピリ州	捷尔诺波尔州
+UA-63	kharkiv_oblast	Харківська область	Харьковская область	Kharkiv Oblast	Oblast Charkiw	Óblast de Járkov	Oblast de Kharkiv	खार्किव ओब्लास्ट	ハルキウ州	哈尔科夫州
+UA-65	kherson_oblast	Херсонська область	Херсонская область	Kherson Oblast	Oblast Cherson	Óblast de Jersón	Oblast de Kherson	खेरसॉन ओब्लास्ट	ヘルソン州	赫尔松州
+UA-68	khmelnytskyi_oblast	Хмельницька область	Хмельницкая область	Khmelnytskyi Oblast	Oblast Chmelnyzkyj	Óblast de Jmelnitski	Oblast de Khmelnytskyï	ख्मेलनित्स्की ओब्लास्ट	フメリヌィーツィクィイ州	赫梅利尼茨基州
+UA-71	cherkasy_oblast	Черкаська область	Черкасская область	Cherkasy Oblast	Oblast Tscherkassy	Óblast de Cherkasy	Oblast de Tcherkassy	चेर्कासी ओब्लास्ट	チェルカースィ州	切尔卡瑟州
+UA-74	chernihiv_oblast	Чернігівська область	Черниговская область	Chernihiv Oblast	Oblast Tschernihiw	Óblast de Chernígov	Oblast de Tchernihiv	चेर्निहिव ओब्लास्ट	チェルニーヒウ州	切尔尼戈夫州
+UA-77	chernivtsi_oblast	Чернівецька область	Черновицкая область	Chernivtsi Oblast	Oblast Tscherniwzi	Óblast de Chernivtsi	Oblast de Tchernivtsi	चेर्निव्त्सी ओब्लास्ट	チェルニウツィー州	切尔诺夫策州

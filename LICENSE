@@ -1,0 +1,23 @@
+DATA
+
+The data published here — the *.mla files, settlements.csv and addresses.json of each release, and addresses.json and
+addresses/toy.* in this repository as far as they hold data — are made from OpenStreetMap:
+
+    © OpenStreetMap contributors
+    https://www.openstreetmap.org/copyright
+
+They are a Derivative Database under the Open Database License (ODbL) v1.0 and are made available under it:
+
+    https://opendatacommons.org/licenses/odbl/1-0/
+
+Any rights in individual contents of the database are licensed under the Database Contents License (DbCL) v1.0:
+
+    https://opendatacommons.org/licenses/dbcl/1-0/
+
+In short: you are free to copy, distribute and use the data, to make works from them and to adapt them, as long as you
+credit OpenStreetMap and its contributors, offer an adapted database under the same licence, and keep it open.
+
+PROGRAM
+
+The program in addresses/ that makes the data is published so that anyone can see how they were made and make them
+again. No separate licence has been chosen for it yet; until then all rights in the program itself are reserved.

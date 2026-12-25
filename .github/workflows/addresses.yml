@@ -1,0 +1,72 @@
+name: Addresses
+
+# Once a month: the maps of Ukraine's regions are taken from OpenStreetMap, and what an address is looked up by is published as a release.
+on:
+  schedule:
+    - cron: '23 3 3 * *'
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: 'Опубликовать, даже если многое изменилось (сначала посмотреть, что)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: addresses
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: The program, tried on a small map
+        run: |
+          mkdir -p work/toy work/classes
+          javac --release 17 -encoding UTF-8 -d work/classes addresses/*.java
+          python3 addresses/toy.py work/toy/toy.osm.pbf
+          java -cp work/classes Build addresses/toy.tsv work/toy work/toy.out
+          java -cp work/classes Answers work/toy.out addresses/toy.questions.tsv > work/toy.answers.txt
+          diff addresses/toy.answers.txt work/toy.answers.txt
+
+      - name: Maps
+        run: addresses/maps.sh addresses/regions.tsv work/maps
+
+      - name: Addresses
+        run: java -Xmx10g -Dstdout.encoding=UTF-8 -cp work/classes Build addresses/regions.tsv work/maps work/out
+
+      - name: Are they found
+        run: java -Xmx4g -Dstdout.encoding=UTF-8 -cp work/classes Check work/out
+
+      - name: Against the last release
+        env:
+          ACCEPT: ${{ inputs.accept && '--accept' || '' }}
+        run: |
+          last=-
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=1" --jq length)" != 0 ]; then
+            last=work/last
+            gh release download --pattern addresses.json --pattern settlements.csv --dir "$last"
+          fi
+          tag=$(date -u +%Y.%m.%d)-$GITHUB_RUN_NUMBER
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          python3 addresses/release.py addresses/regions.tsv work/out "$last" "$tag" $ACCEPT
+          cat work/out/notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish
+        run: |
+          gh release create "$TAG" work/out/*.mla work/out/addresses.json work/out/settlements.csv \
+            --title "Адреса $(date -u +%d.%m.%Y)" --notes-file work/out/notes.md --latest
+          cp work/out/addresses.json addresses.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add addresses.json
+          git commit -m "Addresses $TAG"
+          git push
