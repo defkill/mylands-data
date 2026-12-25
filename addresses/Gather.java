@@ -8,13 +8,15 @@ final class Gather {
 
     static final class Town {
         String name, ru = "";
+        /** Its name is said to be the Ukrainian one. */
+        boolean uk;
         int kind, lat, lon;
         long people;
         /** Which of [regions]; -1: beyond them. */
         int region = -1;
         /** «Уманський район»; "": of none, as a large city may be. */
         String district = "";
-        /** What it was called before, in either language. */
+        /** What else it is or was called, in either language. */
         final Set<String> old = new LinkedHashSet<>();
         final List<Extract.Area> areas = new ArrayList<>();
         final Map<String, Raw> raw = new LinkedHashMap<>();
@@ -246,6 +248,7 @@ final class Gather {
             w.name = settled(t.name());
             if (w.name.isEmpty()) continue;
             w.ru = settled(t.ru());
+            w.uk = t.t(Extract.UK) != null;
             w.kind = KINDS.indexOf(t.t(Extract.PLACE));
             w.lat = t.lat;
             w.lon = t.lon;
@@ -264,32 +267,66 @@ final class Gather {
             if (a.place == null || a.name == null || !Extract.SETTLED.contains(a.place)) continue;
             String name = settled(a.name);
             if (name.isEmpty()) continue;
-            Town in = null;
-            double far = Double.MAX_VALUE;
-            Set<Town> seen = new LinkedHashSet<>();
-            for (int y = Math.floorDiv(a.s, Grid.C); y <= Math.floorDiv(a.n, Grid.C); y++)
-                for (int z = Math.floorDiv(a.w, Grid.C); z <= Math.floorDiv(a.e, Grid.C); z++) seen.addAll(points.m.getOrDefault(Grid.key(y, z), List.of()));
-            for (Town t : seen) if (Names.fold(t.name).equals(Names.fold(name)) && a.has(t.lat, t.lon)) {
-                double d = metres(t.lat, t.lon, a.lat, a.lon);
-                if (d < far) {
-                    far = d;
-                    in = t;
-                }
-            }
+            String ru = settled(Objects.requireNonNullElse(a.nameRu, ""));
+            Town in = pointOf(a, name, ru);
             if (in == null) {
                 in = new Town();
                 in.name = name;
-                in.ru = settled(Objects.requireNonNullElse(a.nameRu, ""));
+                in.ru = ru;
+                in.uk = a.uk;
                 in.kind = KINDS.indexOf(a.place);
                 in.lat = a.lat;
                 in.lon = a.lon;
                 towns.add(in);
                 points.add(in.lat, in.lon, in);
+            } else {
+                also(in, name, ru, a.uk);
             }
             in.areas.add(a);
             drawn.add(a, new Drawn(a, in));
         }
         for (Town t : towns) byName.computeIfAbsent(Names.fold(t.name), k -> new ArrayList<>()).add(t);
+    }
+    /**
+     * The settlement that is drawn as [a]: the one whose point lies in it and bears its name, else the same name in the other language or
+     * one it had; else the nearest of its name about: a village is often drawn in several pieces, and its point lies in
+     * one of them or beside them all. Null: it has no point, its drawing is all there is of it.
+     */
+    private Town pointOf(Extract.Area a, String name, String ru) {
+        Set<Town> about = new LinkedHashSet<>();
+        for (int y = Math.floorDiv(a.s, Grid.C) - 5; y <= Math.floorDiv(a.n, Grid.C) + 5; y++)
+            for (int z = Math.floorDiv(a.w, Grid.C) - 7; z <= Math.floorDiv(a.e, Grid.C) + 7; z++) about.addAll(points.m.getOrDefault(Grid.key(y, z), List.of()));
+        Set<String> called = new HashSet<>(List.of(Names.fold(name), Names.fold(ru)));
+        called.remove("");
+        Town best = null;
+        double least = Double.MAX_VALUE;
+        for (Town t : about) {
+            boolean same = Names.fold(t.name).equals(Names.fold(name)), now = same || called.contains(Names.fold(t.name)) || called.contains(Names.fold(t.ru));
+            boolean inside = a.has(t.lat, t.lon);
+            if (!now && !(inside && t.old.stream().anyMatch(o -> called.contains(Names.fold(o))))) continue;
+            if (!inside && a.far(t.lat, t.lon) > reach(t.kind)) continue;
+            double d = metres(t.lat, t.lon, a.lat, a.lon) + (inside ? 0 : 2e6) + (same ? 0 : 1e6);
+            if (d < least) {
+                least = d;
+                best = t;
+            }
+        }
+        return best;
+    }
+    /** What the drawing of [t] is called, when its point is called otherwise: the Ukrainian name is its name, the others lead to it too. */
+    private static void also(Town t, String name, String ru, boolean uk) {
+        if (uk && !t.uk && !Names.fold(name).equals(Names.fold(t.name))) {
+            String was = t.name;
+            t.name = name;
+            t.uk = true;
+            if (t.ru.isEmpty()) t.ru = was;
+            else name = was;
+        }
+        if (t.ru.isEmpty()) t.ru = ru;
+        for (String n : List.of(name, ru)) if (!n.isEmpty()) {
+            String f = Names.fold(n);
+            if (!f.equals(Names.fold(t.name)) && !f.equals(Names.fold(t.ru)) && t.old.stream().noneMatch(o -> Names.fold(o).equals(f))) t.old.add(n);
+        }
     }
 
     /** A named place put to its settlement, else to the nearest however far: a peak has none of its own. */

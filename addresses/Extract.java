@@ -18,7 +18,7 @@ final class Extract {
         return KEY.get(s);
     }
     static final int NAME = k("name"), UK = k("name:uk"), RU = k("name:ru"), OLD = k("old_name"), OLD_UK = k("old_name:uk"), OLD_RU = k("old_name:ru"),
-            HIGHWAY = k("highway"), PLACE = k("place"), NUMBER = k("addr:housenumber"), STREET = k("addr:street"), APLACE = k("addr:place"),
+            HIGHWAY = k("highway"), RAILWAY = k("railway"), PLACE = k("place"), NUMBER = k("addr:housenumber"), STREET = k("addr:street"), APLACE = k("addr:place"),
             CITY = k("addr:city"), BOUNDARY = k("boundary"), LEVEL = k("admin_level"), TYPE = k("type"), POPULATION = k("population"),
             ISO = k("ISO3166-2");
 
@@ -27,6 +27,9 @@ final class Extract {
             k("leisure"), k("railway"), k("aeroway"), k("public_transport"), k("natural"), k("water"), k("waterway"), k("man_made")};
     static final Set<String> SETTLED = Set.of("city", "town", "village", "hamlet"), PARTS = Set.of("suburb", "neighbourhood", "quarter",
             "locality", "isolated_dwelling", "allotments", "farm", "island");
+    /** Of railways a station is a place; a line of them, though it has a name, is not. */
+    static final Set<String> LINES = Set.of("rail", "tram", "subway", "light_rail", "narrow_gauge", "monorail", "miniature", "preserved", "disused",
+            "abandoned", "construction", "proposed", "razed");
 
     /** A thing with its tags of interest, and where it is (1e-7 degrees). */
     static final class Thing {
@@ -56,7 +59,7 @@ final class Extract {
         }
         /** What it is, as the map says it: «amenity=cafe»; a part of a town: «place=suburb». Null: nothing of the kind. */
         String kind() {
-            for (int k : KIND) if (tags[k] != null) return KEYS[k] + "=" + tags[k];
+            for (int k : KIND) if (tags[k] != null && !(k == RAILWAY && LINES.contains(tags[k]))) return KEYS[k] + "=" + tags[k];
             return tags[PLACE] != null && PARTS.contains(tags[PLACE]) ? "place=" + tags[PLACE] : null;
         }
     }
@@ -154,6 +157,8 @@ final class Extract {
 
     static final class Area {
         String name, nameRu, place; // as [Thing.name] and [Thing.ru] give them
+        /** Its name is said to be the Ukrainian one. */
+        boolean uk;
         int level = -1;
         String iso;
         List<int[]> rings = new ArrayList<>();
@@ -172,6 +177,12 @@ final class Extract {
             lat = (int) (((long) s + n) / 2);
             lon = (int) (((long) w + e) / 2);
             size = (double) (n - s) * (e - w);
+        }
+        /** How far from it a point beside it is, in metres: from the nearest of its corners. */
+        double far(int la, int lo) {
+            double d = Double.MAX_VALUE;
+            for (int[] r : rings) for (int i = 0; i < r.length; i += 2) d = Math.min(d, Gather.metres(la, lo, r[i], r[i + 1]));
+            return d;
         }
         boolean has(int la, int lo) {
             if (la < s || la > n || lo < w || lo > e) return false;
@@ -340,6 +351,7 @@ final class Extract {
                         a.type = 'w';
                         a.name = name;
                         a.nameRu = th.ru();
+                        a.uk = th.t(UK) != null;
                         a.place = place;
                         a.rings.add(line(refs, c));
                         a.done();
@@ -378,6 +390,7 @@ final class Extract {
                 a.type = 'r';
                 a.name = r.t.name();
                 a.nameRu = r.t.ru();
+                a.uk = r.t.t(UK) != null;
                 a.place = r.t.t(PLACE);
                 a.iso = r.t.t(ISO);
                 a.level = "4".equals(r.t.t(LEVEL)) ? 4 : "6".equals(r.t.t(LEVEL)) ? 6 : -1;

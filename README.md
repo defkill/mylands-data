@@ -58,7 +58,7 @@ stays as it is.
 ## settlements.csv
 
 UTF-8, with a header: `name` in Ukrainian, `oblast`, `latitude`, `longitude`, `ru` — the name in Russian, only where it is not the same but for letters the two languages
-spell differently; where the map does not say it, learned from other names and in small letters, to be compared, not shown —, `old` — what it was called before, in either language, parted by `|` —, `kind` (0 city, 1 town,
+spell differently; where the map does not say it, learned from other names and in small letters, to be compared, not shown —, `old` — what else it is or was called, in either language, parted by `|` —, `kind` (0 city, 1 town,
 2 village, 3 hamlet), `raion`. Cities first, each kind by its people.
 
 ## An .mla file

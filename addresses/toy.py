@@ -73,7 +73,7 @@ def house(la, lo, number, street, **t): node(la, lo, addr__housenumber=number, a
 # The region: 48..49 x 34..36, of two halves; its two districts share the line at 35.3.
 a, b, c, d = line((48, 34), (48, 36), (49, 36), (49, 34))
 halves = [way([a, b, c]), way([a, d, c])]
-square = lambda s, w, n, e: way((lambda p: p + p[:1])(line((s, w), (s, e), (n, e), (n, w))))
+square = lambda s, w, n, e, **t: way((lambda p: p + p[:1])(line((s, w), (s, e), (n, e), (n, w))), **t)
 city = square(48.70, 35.60, 48.80, 35.80)
 relation([(halves[0], 'outer'), (halves[1], 'outer'), (city, 'inner')], type='boundary', boundary='administrative', admin_level='4', name='Тестова область', ISO3166_2='UA-99')
 relation([(city, 'outer')], type='boundary', boundary='administrative', admin_level='4', name='Столиця', ISO3166_2='UA-98', place='city')
@@ -141,6 +141,18 @@ node(48.1004, 35.8005, addr__housenumber='11')
 road('вулиця Перша', (48.1001, 34.2001), (48.1002, 34.2002))
 house(48.1002, 34.2003, '7', 'вулиця Перша')
 node(48.60, 34.90, natural='peak', name='Гостра')
+# Drawn under another name than its point has, and once more beside it: one settlement. One whose point is named in Russian alone.
+node(48.80, 34.50, place='village', name='Калинове', name__uk='Калинове', name__ru='Калиновое')
+square(48.79, 34.49, 48.81, 34.51, place='village', name='Ягідне', name__uk='Ягідне', name__ru='Калиновое')
+square(48.815, 34.505, 48.825, 34.515, place='village', name='Калинове')
+road('Польова вулиця', (48.820, 34.510), (48.821, 34.511))
+house(48.8201, 34.5101, '3', 'Польова вулиця')
+node(48.30, 34.50, place='village', name='Мирное')
+square(48.29, 34.49, 48.31, 34.51, place='village', name='Мирное', name__uk='Мирне')
+house(48.3001, 34.5001, '5', 'улица Степная')
+# A line that has a name is no place.
+way(line((48.30, 34.60), (48.80, 34.60)), railway='rail', name='Тестова — Калинова')
+node(48.80, 34.60, railway='station', name='Калинова')
 
 # --- many things of made-up names
 
