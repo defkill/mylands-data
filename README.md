@@ -1,19 +1,26 @@
 # mylands-data
 
-Данные для поиска адресов без интернета в приложении MyLands: улицы, дома и места Украины из OpenStreetMap.
+Данные о местах Украины, с которыми приложение MyLands работает без интернета:
 
-© [участники OpenStreetMap](https://www.openstreetmap.org/copyright). Данные распространяются по лицензии
-[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), подробнее — в [LICENSE](LICENSE).
+- **адреса** — улицы, дома и места из OpenStreetMap. © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), лицензия
+  [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/);
+- **статьи** — начала статей Википедии о местах, на украинском, русском и английском. © авторы Википедии, лицензия
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ru).
 
-*Addresses of Ukraine from OpenStreetMap, made to be looked up offline by the MyLands app. © OpenStreetMap contributors, ODbL 1.0.
-How the files are laid out is told below, in English.*
+Подробнее о лицензиях — в [LICENSE](LICENSE).
+
+*Addresses of Ukraine from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0) and the beginnings of Wikipedia's articles about its places
+(by Wikipedia contributors, CC BY-SA 4.0), made to be used offline by the MyLands app. How the files are laid out is told below, in English.*
 
 ## Что здесь
 
-- **[Выпуски](../../releases)** — сами данные: файл на каждую область (`UA-12.mla` и так далее, всего около 20 МБ), список файлов с
-  размерами и контрольными суммами (`addresses.json`) и все населённые пункты одним списком (`settlements.csv`).
-- `addresses.json` — список последнего выпуска.
-- `addresses/` — программа, которая всё это собирает.
+- **[Выпуски](../../releases)** — сами данные, по файлу на каждую область: адреса (`UA-12.mla` и так далее, всего около 20 МБ) и статьи
+  (`UA-12.mlw`), списки файлов с размерами и контрольными суммами (`addresses.json`, `articles.json`) и все населённые пункты одним списком
+  (`settlements.csv`).
+- `addresses.json`, `articles.json` — списки последних выпусков.
+- `addresses/`, `articles/` — программы, которые всё это собирают.
+
+### Адреса
 
 Раз в месяц, третьего числа, GitHub сам берёт свежие карты с [download.openstreetmap.fr](https://download.openstreetmap.fr/extracts/europe/ukraine/),
 собирает файлы, проверяет их и публикует выпуск. Выпуск не выходит, если адреса в нём находятся хуже обычного или если пропало многое из того,
@@ -21,6 +28,14 @@ How the files are laid out is told below, in English.*
 только руками: Actions → Addresses → Run workflow, с галочкой.
 
 Ошибка в адресе или названии исправляется в самом [OpenStreetMap](https://www.openstreetmap.org/): поправка попадёт сюда со следующим выпуском.
+
+### Статьи
+
+Пятого числа GitHub собирает статьи. Какие из них о местах Украины, известно из [дампов Википедии](https://dumps.wikimedia.org/), а начала статей,
+описания и сведения о картинках программа спрашивает у Википедии и Викисклада: по одному вопросу, с паузами, столько, сколько там просят. Что не успелось за один
+запуск, спросит следующий: собранное хранится в черновом выпуске «Собранное». Самих картинок здесь нет, только названия их файлов, авторы и лицензии.
+
+Ошибка в тексте исправляется в самой [Википедии](https://www.wikipedia.org/).
 
 ## Making it
 
@@ -48,12 +63,36 @@ checked against the same answers.
 | `Find`, `Check`, `Answers` | look addresses up in them |
 | `release.py` | the list, and what has changed since the last release |
 
+The articles, Python 3 alone:
+
+```sh
+python3 articles/collect.py articles/borders.tsv collected                     # an hour or more, the first time
+python3 articles/pack.py articles/borders.tsv collected files --names addresses/regions.tsv
+python3 articles/check.py collected files                                      # are they found
+python3 articles/read.py files/UA-07.mlw 50.7387,25.3233 500                   # what there is about a place
+```
+
+`toy.py` tries all of it on made-up articles, with a server of its own that answers, and refuses, as Wikimedia's do; `toy.answers.txt` is what is to be found then.
+
+| File | What it does |
+|---|---|
+| `collect` | asks Wikipedia and Commons, and keeps what they told |
+| `area`, `borders.tsv` | which region a place is in; the outlines, to a hundred metres or so, were drawn by `addresses/Borders.java` |
+| `pack` | writes the files |
+| `read`, `check` | look for articles in them |
+| `release` | the list, and what has changed since the last release |
+
 ## addresses.json
 
 `format` (1), `date`, `attribution`, `license`, `base` — where the files of this release are —, and for each of `regions`: `code` (ISO 3166-2), `names` by language,
 `file`, `bytes`, `sha256`, `date` — of the map it was made from —, and how many `settlements`, `streets`, `houses` and `places` it holds. A phone takes it from
 `https://github.com/defkill/mylands-data/releases/latest/download/addresses.json`. Should the files ever be laid out otherwise, their list will have another name: this one
 stays as it is.
+
+## articles.json
+
+The same of the articles, taken from `https://github.com/defkill/mylands-data/releases/latest/download/articles.json`; `date` is the day they were collected, and what is counted are
+`places`, those told of in `uk`, `ru` and `en`, and those with a picture (`pictures`).
 
 ## settlements.csv
 
@@ -90,3 +129,28 @@ them are read.
   it was called before; so is the part of the town.
 - **Index**: for each part `u` pieces, and for each piece `u` length as it lies, `u` unpacked, `u` records; the first word of each piece of W; `u` kinds of places and their names
   (`amenity=cafe`), `u` districts and theirs; `s` code, `s` region, `s` date of the map, `s` whose data these are.
+
+## An .mlw file
+
+Numbers and strings as in an .mla file; the pieces of the texts are of some 50 KB.
+
+```
+"MLW1"
+length of the index as it lies, length of the index unpacked
+lengths of the four parts: P, T, Q, N
+the parts
+the index, deflated (raw, no header)
+```
+
+- **P**, places with an article, those near each other on the map near each other here: `u` length of the rest; `z` latitude and `z` longitude less those of the one before (from 0 in each piece);
+  `u` number of the thing in Wikidata, 0: none; `u` articles, and for each: `u` its language (index), `s` title, `s` what it is about in a few words (may be empty), `u` how many other names the thing
+  has in the language, and each as `s`; then `s` the file of its picture on Commons (empty: none), and after it `u` pattern of the picture's address (1 is the first in the index; 0: the whole address
+  follows as `s`), `u` width, `u` height, `s` author (may be empty), `u` licence (index).
+- **T**, for each place, in the same order: `u` length of the rest, then for each of its articles `s` its beginning, the text before the first chapter: plain, whole paragraphs, no longer than 1500 letters or so.
+- **Q**, numbers of Wikidata in order: `u` number less the one before (from 0 in each piece), `u` place.
+- **N**, titles by their sums, in order: `u` crc32 of `uk:Луцьк` (UTF-8) less the one before (from 0 in each piece), `u` place. Two titles may have one sum: the place itself says what its articles are called.
+- **Index**: for each part `u` pieces, and for each piece `u` length as it lies, `u` unpacked, `u` records; for each piece of P the box its places are in, as `z`: south, west, north, east; for each piece of Q, then
+  of N, `u` its first number; `u` languages and each as `s`; `u` patterns and each as `s`; `u` licences and each as `s`; `u` rings of the region's outline, and for each `u` points and `z` latitude, `z` longitude of each in 1/10 000
+  of a degree, less those of the one before (the first: from 0); a place is in the region when it is inside an odd number of them; `s` code, `s` region, `s` the day they were collected, `s` whose the texts are.
+
+In a pattern `{n}` stands for the name of the picture's file with `_` for spaces, percent-encoded but for letters, digits and `-_.~`; `{a}` and `{ab}` for the first one and the first two digits of the md5 of that name (not encoded).

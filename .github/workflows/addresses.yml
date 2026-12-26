@@ -11,8 +11,9 @@ on:
         type: boolean
         default: false
 
+# One at a time with the articles: each release has the lists of both.
 concurrency:
-  group: addresses
+  group: releases
 
 permissions: {}
 
@@ -51,9 +52,9 @@ jobs:
           ACCEPT: ${{ inputs.accept && '--accept' || '' }}
         run: |
           last=-
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=1" --jq length)" != 0 ]; then
+          if [ -f addresses.json ]; then
             last=work/last
-            gh release download --pattern addresses.json --pattern settlements.csv --dir "$last"
+            gh release download "$(jq -r .base addresses.json | sed 's|/$||; s|.*/||')" --pattern addresses.json --pattern settlements.csv --dir "$last"
           fi
           tag=$(date -u +%Y.%m.%d)-$GITHUB_RUN_NUMBER
           echo "TAG=$tag" >> "$GITHUB_ENV"
@@ -62,7 +63,8 @@ jobs:
 
       - name: Publish
         run: |
-          gh release create "$TAG" work/out/*.mla work/out/addresses.json work/out/settlements.csv \
+          # The list of articles too: a phone asks the last release for either.
+          gh release create "$TAG" work/out/*.mla work/out/addresses.json work/out/settlements.csv $(ls articles.json 2> /dev/null) \
             --title "Адреса $(date -u +%d.%m.%Y)" --notes-file work/out/notes.md --latest
           cp work/out/addresses.json addresses.json
           git config user.name 'github-actions[bot]'

@@ -1,7 +1,7 @@
-DATA
+DATA: ADDRESSES
 
-The data published here — the *.mla files, settlements.csv and addresses.json of each release, and addresses.json and
-addresses/toy.* in this repository as far as they hold data — are made from OpenStreetMap:
+The *.mla files, settlements.csv and addresses.json of each release, and addresses.json, articles/borders.tsv and
+addresses/toy.* in this repository as far as they hold data, are made from OpenStreetMap:
 
     © OpenStreetMap contributors
     https://www.openstreetmap.org/copyright
@@ -17,7 +17,19 @@ Any rights in individual contents of the database are licensed under the Databas
 In short: you are free to copy, distribute and use the data, to make works from them and to adapt them, as long as you
 credit OpenStreetMap and its contributors, offer an adapted database under the same licence, and keep it open.
 
-PROGRAM
+DATA: ARTICLES
 
-The program in addresses/ that makes the data is published so that anyone can see how they were made and make them
-again. No separate licence has been chosen for it yet; until then all rights in the program itself are reserved.
+The texts in the *.mlw files and in articles.jsonl.gz of each release are the beginnings of articles of Wikipedia, by its
+contributors, and are available under the Creative Commons Attribution-ShareAlike 4.0 International licence:
+
+    https://creativecommons.org/licenses/by-sa/4.0/
+
+Each comes with the language and the title of its article: the authors are named in the history of
+https://<language>.wikipedia.org/wiki/<title>. The texts are cut after the first paragraphs and not changed otherwise.
+Short descriptions, other names and numbers of things are Wikidata's, in the public domain (CC0 1.0), or Wikipedia's.
+Pictures are not published here, only the names of their files on Wikimedia Commons, whose they are and their licences.
+
+PROGRAMS
+
+The programs in addresses/ and articles/ that make the data are published so that anyone can see how they were made and make them
+again. No separate licence has been chosen for them yet; until then all rights in the programs themselves are reserved.

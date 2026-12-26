@@ -1,0 +1,38 @@
+UA-99	file	
+UA-98	file	
+UA-97	file	
+UA-99	has	48.45,35.05
+UA-99	has	48.75,35.7
+UA-98	has	48.75,35.7
+UA-99	has	47.9,35
+UA-97	has	50.5,35
+UA-99	near	48.45,35.05,1000
+UA-99	near	48.45,35.05,20000
+UA-99	near	48.455,35.055,100
+UA-99	near	48.451,35.049,30
+UA-99	near	48.9,34.1,1000
+UA-99	near	48.6,35.5,5
+UA-98	near	48.75,35.7,1000
+UA-97	near	50.5,35,3000
+UA-97	near	50.02,34.03,10
+UA-97	near	49.9,35,20000
+UA-99	number	9001
+UA-99	number	9005
+UA-99	number	9999
+UA-99	number	9015
+UA-97	number	20000
+UA-97	number	27919
+UA-97	number	119999
+UA-98	number	9011
+UA-99	title	uk:Містечко
+UA-99	title	ru:Местечко (город)
+UA-99	title	en:Mistechko
+UA-99	title	en:Містечко
+UA-99	title	uk:Музей міста
+UA-99	title	uk:{one}
+UA-99	title	uk:{other}
+UA-99	title	uk:Замок (значення)
+UA-99	title	uk:Вишневе (Східний район)
+UA-97	title	uk:Село 1499 (Чорний район)
+UA-97	title	ru:Село 777 (Большая область)
+UA-97	title	ru:Село 776 (Большая область)

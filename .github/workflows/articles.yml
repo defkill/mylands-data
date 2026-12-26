@@ -1,0 +1,100 @@
+name: Articles
+
+# Once a month: the beginnings of Wikipedia's articles about places of Ukraine are collected, and published as a release.
+on:
+  schedule:
+    - cron: '47 2 5 * *'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'На пробу: только эти области (UA-07,UA-46), без выпуска'
+        type: string
+        default: ''
+      minutes:
+        description: 'Сколько минут спрашивать Википедию; что не успелось, спросит следующий запуск'
+        type: string
+        default: '320'
+      accept:
+        description: 'Опубликовать, даже если многое изменилось (сначала посмотреть, что)'
+        type: boolean
+        default: false
+
+# One at a time with the addresses: each release has the lists of both.
+concurrency:
+  group: releases
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LC_ALL: C.UTF-8
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: The program, tried on made-up articles
+        run: |
+          python3 articles/toy.py work/toy
+          diff articles/toy.answers.txt work/toy/answers.txt
+
+      - name: What was collected before
+        run: |
+          mkdir -p work/collected
+          gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[] | select(.tag_name == "collected") | .assets | length' > work/there
+          if [ ! -s work/there ]; then
+            gh release create collected --prerelease --title 'Собранное' --notes 'Рабочие файлы сборщика статей: с них начинает следующий запуск. Тексты — авторы Википедии, CC BY-SA 4.0.'
+          elif [ "$(cat work/there)" != 0 ]; then
+            # Not to be had, though it is there: the run ends here, not to begin all over and put that in its place.
+            gh release download collected --pattern '*.jsonl.gz' --dir work/collected
+            gunzip work/collected/*.jsonl.gz
+          fi
+
+      - name: Articles
+        env:
+          ONLY: ${{ inputs.only }}
+          MINUTES: ${{ inputs.minutes || '320' }}
+        run: python3 articles/collect.py articles/borders.tsv work/collected --minutes "$MINUTES" --only "$ONLY" ${ONLY:+--show}
+
+      - name: Kept for the next time
+        if: always()
+        run: |
+          [ -f work/collected/places.tsv ] || exit 0
+          gzip -9 -k work/collected/articles.jsonl work/collected/pictures.jsonl
+          gh release upload collected work/collected/articles.jsonl.gz work/collected/pictures.jsonl.gz --clobber
+
+      - name: Files
+        env:
+          ONLY: ${{ inputs.only }}
+        run: python3 articles/pack.py articles/borders.tsv work/collected work/out --names addresses/regions.tsv --only "$ONLY"
+
+      - name: Are they read
+        run: python3 articles/check.py work/collected work/out
+
+      - name: Against the last release
+        if: ${{ !inputs.only }}
+        env:
+          ACCEPT: ${{ inputs.accept && '--accept' || '' }}
+        run: |
+          tag=$(date -u +%Y.%m.%d)-articles-$GITHUB_RUN_NUMBER
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          python3 articles/release.py addresses/regions.tsv work/out "$([ -f articles.json ] && echo articles.json || echo -)" "$tag" $ACCEPT
+          cat work/out/notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish
+        if: ${{ !inputs.only }}
+        run: |
+          # The list of addresses too: a phone asks the last release for either.
+          gh release create "$TAG" work/out/*.mlw work/out/articles.json addresses.json \
+            --title "Статьи $(date -u +%d.%m.%Y)" --notes-file work/out/notes.md --latest
+          cp work/out/articles.json articles.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add articles.json
+          git commit -m "Articles $TAG"
+          git push
