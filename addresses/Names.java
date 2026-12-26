@@ -113,6 +113,17 @@ final class Names {
         return String.join(" ", w);
     }
 
+    private static final Set<String> ENDINGS = Set.of("ая", "яя", "ое", "ее", "ие", "ии", "ой", "ий");
+    /** Whether [w] ends as an adjective does in Russian. */
+    static boolean adjective(String w) {
+        return w.length() >= 6 && ENDINGS.contains(w.substring(w.length() - 2));
+    }
+    /** What stays of [w] in every case: «шевченко», «шевченка» — «шевченк». */
+    static String stem(String w) {
+        int n = w.length() - (adjective(w) ? 2 : w.length() > 3 && "аеиоуюяй".indexOf(w.charAt(w.length() - 1)) >= 0 ? 1 : 0);
+        return w.substring(0, n);
+    }
+
     static Set<String> folded(String... words) {
         Set<String> out = new HashSet<>();
         for (String w : words) out.add(fold(w));

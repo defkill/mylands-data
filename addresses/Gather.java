@@ -7,7 +7,7 @@ final class Gather {
     static final List<String> KINDS = List.of("city", "town", "village", "hamlet");
 
     static final class Town {
-        String name, ru = "";
+        String name, ru = "", en = "";
         /** Its name is said to be the Ukrainian one. */
         boolean uk;
         int kind, lat, lon, wikidata;
@@ -27,7 +27,7 @@ final class Gather {
 
     /** The roads and houses of one name in one settlement, wherever they lie in it. */
     static final class Raw {
-        final Map<String, Integer> names = new HashMap<>(), rus = new HashMap<>(), olds = new HashMap<>(), oldRus = new HashMap<>();
+        final Map<String, Integer> names = new HashMap<>(), rus = new HashMap<>(), olds = new HashMap<>(), oldRus = new HashMap<>(), ens = new HashMap<>();
         /** Of each piece of a road: where it is, and its number in Wikidata. */
         final List<int[]> roads = new ArrayList<>();
         final List<House> houses = new ArrayList<>();
@@ -38,14 +38,14 @@ final class Gather {
 
     static final class Street {
         /** [part]: which part of the town, where it has several streets of one name. */
-        String name, ru = "", old = "", oldRu = "", part = "";
+        String name, ru = "", old = "", oldRu = "", en = "", part = "";
         int lat, lon, no, wikidata;
         final List<House> houses = new ArrayList<>();
         Town town;
     }
 
     static final class Place {
-        String name, ru = "", kind;
+        String name, ru = "", en = "", kind;
         int lat, lon, no, wikidata;
         /** Its address, where it has one: a street of the town's and the number in it. */
         Street street;
@@ -182,6 +182,7 @@ final class Gather {
             count(s.rus, t.ru());
             count(s.olds, t.old());
             count(s.oldRus, t.oldRu());
+            count(s.ens, t.en());
             s.roads.add(new int[]{t.lat, t.lon, t.wikidata()});
         }
         Set<Town> named = new HashSet<>();
@@ -249,6 +250,7 @@ final class Gather {
             w.name = settled(t.name());
             if (w.name.isEmpty()) continue;
             w.ru = settled(t.ru());
+            w.en = clean(t.en());
             w.uk = t.t(Extract.UK) != null;
             w.wikidata = t.wikidata();
             w.kind = KINDS.indexOf(t.t(Extract.PLACE));
@@ -338,6 +340,7 @@ final class Gather {
         p.name = clean(t.name());
         if (p.name.isEmpty()) return null;
         p.ru = clean(t.ru());
+        p.en = clean(t.en());
         p.kind = t.kind();
         p.wikidata = t.wikidata();
         p.lat = t.lat;
@@ -386,6 +389,7 @@ final class Gather {
             s.ru = differs(most(r.rus), s.name);
             s.old = differs(most(r.olds), s.name);
             s.oldRu = differs(most(r.oldRus), s.name);
+            s.en = most(r.ens);
             long la = 0, lo = 0;
             int k = 0;
             Map<Integer, Integer> numbers = new HashMap<>();
@@ -496,6 +500,7 @@ final class Gather {
                     o.street = p.street;
                 }
                 if (o.ru.isEmpty()) o.ru = p.ru;
+                if (o.en.isEmpty()) o.en = p.en;
                 if (o.wikidata == 0) o.wikidata = p.wikidata;
                 had = true;
                 break;

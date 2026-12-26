@@ -48,6 +48,7 @@ addresses/maps.sh addresses/regions.tsv maps                                  # 
 java -Xmx7g -cp classes Build addresses/regions.tsv maps out                  # about a minute
 java -cp classes Check out                                                    # are the addresses found
 java -cp classes Find out/UA-12.mla 48.4647,35.0462 "Яворницького 50"         # look for one from there
+java -cp classes Find out/UA-12.mla 48.4647,35.0462 "Yavornytskoho Ave, 50"   # in Latin letters too
 ```
 
 `toy.py` makes a small map with one of each thing the program treats apart; `toy.answers.txt` is what is to be found in it, `toy.settlements.csv` its settlements but
@@ -59,6 +60,7 @@ and read the difference. The app is checked against the same answers.
 | `Pbf`, `Extract` | read a map: borders, settlements, roads, houses, places |
 | `Gather` | puts each street, house and place to its settlement; tells streets of one name apart |
 | `Names`, `Query` | how names are compared, how a typed address is understood |
+| `Latin` | what a word in Latin letters may stand for: «Khreshchatyk», «Khreschatik» and «Hreshchatyk» are one |
 | `Russian` | Russian words of names, learned from the names the map gives in both languages |
 | `Pack`, `Build` | write the files |
 | `Find`, `Check`, `Answers` | look addresses up in them |
@@ -127,7 +129,7 @@ them are read.
   Wikidata (as of a street; it may be that of a whole chain of shops, or of what a monument is of), `u` street of its address plus 1; 0: no address; else `s` number of the house.
 - **W**, words, in order: `u` how many letters are the same as in the word before (none in the first of a piece), `s` the rest; then for settlements, for streets, for places: `u` how many
   have the word, and for each `u` its number less the one before. Words are compared as `Names.fold` makes them; a street is there under all of its words but «вулиця», in Ukrainian, in Russian and as
-  it was called before; so is the part of the town.
+  it was called before; so is the part of the town. Of its English name the words are there that cannot be read as any of those: «independence» for майдан Незалежності.
 - **Index**: for each part `u` pieces, and for each piece `u` length as it lies, `u` unpacked, `u` records; the first word of each piece of W; `u` kinds of places and their names
   (`amenity=cafe`), `u` districts and theirs; `s` code, `s` region, `s` date of the map, `s` whose data these are.
 

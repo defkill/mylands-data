@@ -86,7 +86,7 @@ node(48.75, 35.70, place='city', name='Столиця')
 # A town drawn as a square of three lines, one of them the other way round.
 p, q, r, s = line((48.40, 35.00), (48.40, 35.10), (48.50, 35.10), (48.50, 35.00))
 relation([(way([p, q]), 'outer'), (way([s, r, q]), 'outer'), (way([s, p]), 'outer')], type='boundary', place='city', name='Містечко', name__ru='Городок')
-node(48.45, 35.05, place='city', name='Містечко', name__ru='Городок', population='1 000', old_name='Червоне; Слобода', old_name__ru='Красное', wikidata='Q9001')
+node(48.45, 35.05, place='city', name='Містечко', name__ru='Городок', name__en='Smalltown', population='1 000', old_name='Червоне; Слобода', old_name__ru='Красное', wikidata='Q9001')
 node(48.405, 35.005, place='suburb', name='Окраїна', name__ru='Окраина')
 node(48.495, 35.095, place='suburb', name='Залізничне')
 road('вулиця Зелена', (48.45, 35.05), (48.451, 35.051), (48.452, 35.052), name__ru='улица Зелёная', wikidata='Q9101')
@@ -103,7 +103,8 @@ house(48.4990, 35.1050, '5', 'вулиця Дальня', addr__city='Місте
 house(49.5, 37.0, '1', 'вулиця Нічия')                                  # nowhere near anything
 node(48.4600, 35.0600, addr__housenumber='9')                           # its street is missing: it leads nowhere
 # Renamed; one house still written by the old name, one in Russian.
-road('вулиця Лесі Українки', (48.460, 35.040), (48.461, 35.041), old_name__uk='вулиця 8 Березня', old_name__ru='улица 8 Марта', name__ru='улица Леси Украинки')
+road('вулиця Лесі Українки', (48.460, 35.040), (48.461, 35.041), old_name__uk='вулиця 8 Березня', old_name__ru='улица 8 Марта', name__ru='улица Леси Украинки',
+     name__en='Lesia Ukrainka Street')
 house(48.4601, 35.0401, '1', 'вулиця Лесі Українки')
 house(48.4603, 35.0403, '3', 'вулиця 8 Березня')
 house(48.4605, 35.0405, '5', 'улица Леси Украинки')
@@ -117,7 +118,7 @@ road('Набережна вулиця', (48.470, 35.070), (48.471, 35.071))
 house(48.4701, 35.0701, '4', 'Набережна вулиця')
 road('Дніпровська набережна', (48.472, 35.072), (48.473, 35.073))
 house(48.4721, 35.0721, '4', 'Дніпровська набережна')
-road('майдан Волі', (48.451, 35.049), (48.4511, 35.0491))
+road('майдан Волі', (48.451, 35.049), (48.4511, 35.0491), name__en='Freedom Square')
 house(48.4510, 35.0490, '1', 'майдан Волі')
 road('2-й Зелений провулок', (48.448, 35.048), (48.4481, 35.0481))
 house(48.4480, 35.0480, '2', '2-й Зелений провулок')
@@ -125,7 +126,10 @@ road('проспект Івана Франка', (48.442, 35.042), (48.443, 35.0
 house(48.4421, 35.0421, '50', 'проспект Івана Франка')
 road('вулиця Мирна', (48.444, 35.044), (48.445, 35.045), name__ru='улица Мирная')
 house(48.4441, 35.0441, '2', 'вулиця Мирна', amenity='pharmacy', name='Аптека «Добра»', name__ru='Аптека «Добрая»')
-node(48.4550, 35.0550, tourism='museum', name='Музей міста', name__ru='Музей города')
+# Its name begins as «entrance 2» does.
+road('вулиця Під Дубом', (48.447, 35.060), (48.4471, 35.0601))
+house(48.4470, 35.0600, '2', 'вулиця Під Дубом')
+node(48.4550, 35.0550, tourism='museum', name='Музей міста', name__ru='Музей города', name__en='City Museum')
 node(48.4560, 35.0560, highway='bus_stop', public_transport='platform', name='Музей')
 node(48.4561, 35.0562, highway='bus_stop', public_transport='platform', name='Музей', wikidata='Q9102')
 # Which thing of Wikidata's it is: said of the whole river, not of its pieces; of a street, not of the library in it; of one piece of

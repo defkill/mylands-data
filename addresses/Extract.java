@@ -9,7 +9,7 @@ final class Extract {
     static final String[] KEYS = {"name", "name:uk", "name:ru", "old_name", "old_name:uk", "old_name:ru", "highway", "place", "addr:housenumber",
             "addr:street", "addr:place", "addr:city", "boundary", "admin_level", "amenity", "shop", "tourism", "historic", "leisure", "office",
             "railway", "public_transport", "natural", "craft", "healthcare", "man_made", "aeroway", "waterway", "type", "population", "ISO3166-2",
-            "water", "wikidata"};
+            "water", "wikidata", "name:en"};
     static final Map<String, Integer> KEY = new HashMap<>();
     static {
         for (int i = 0; i < KEYS.length; i++) KEY.put(KEYS[i], i);
@@ -20,7 +20,7 @@ final class Extract {
     static final int NAME = k("name"), UK = k("name:uk"), RU = k("name:ru"), OLD = k("old_name"), OLD_UK = k("old_name:uk"), OLD_RU = k("old_name:ru"),
             HIGHWAY = k("highway"), RAILWAY = k("railway"), PLACE = k("place"), NUMBER = k("addr:housenumber"), STREET = k("addr:street"), APLACE = k("addr:place"),
             CITY = k("addr:city"), BOUNDARY = k("boundary"), LEVEL = k("admin_level"), TYPE = k("type"), POPULATION = k("population"),
-            ISO = k("ISO3166-2"), WATERWAY = k("waterway"), WIKIDATA = k("wikidata");
+            ISO = k("ISO3166-2"), WATERWAY = k("waterway"), WIKIDATA = k("wikidata"), EN = k("name:en");
 
     /** Kinds of a named place, the first that is there. */
     static final int[] KIND = {k("amenity"), k("shop"), k("tourism"), k("historic"), k("healthcare"), k("office"), k("craft"),
@@ -53,6 +53,10 @@ final class Extract {
         String ru() {
             if (tags[RU] != null) return tags[RU];
             return tags[UK] != null && tags[NAME] != null && !tags[NAME].equals(tags[UK]) && cyrillic(tags[NAME]) ? tags[NAME] : "";
+        }
+        /** In English; "": not said. */
+        String en() {
+            return tags[EN] != null ? tags[EN] : "";
         }
         /** What it was called before. */
         String old() {

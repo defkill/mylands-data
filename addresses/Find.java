@@ -179,21 +179,43 @@ final class Find implements Closeable {
 
     // --- words
 
-    /** Where a word stands, and every word beginning with it: settlements, streets, places; and where it stands whole. */
-    private record Where(int[][] all, int[][] whole) {
+    /**
+     * Where a word stands, and every word beginning with it: settlements, streets, places; and where it stands whole. [off]: how much less
+     * likely it is that this word was meant, when what was typed may stand for several.
+     */
+    private record Found(String word, int off, int[][] all, int[][] whole) {
         boolean nowhere() {
             return all[0].length + all[1].length + all[2].length == 0;
         }
     }
-
-    private Where where(String word) throws IOException {
-        Where w = where(word, word);
-        if (!w.nowhere() || word.length() < 6) return w;
-        // «Зеленая» where only «Зелена» is known: the endings of Russian adjectives.
-        for (String end : List.of("ая", "яя", "ое", "ее", "ие", "ии", "ой")) if (word.endsWith(end)) return where(word.substring(0, word.length() - 2), word);
-        return w;
+    /** The words one typed may stand for, the likeliest first, and where any of them stands. */
+    private record Where(List<Found> of, int[][] all) {
+        /** The likeliest of them that record [no] has. */
+        Found in(int what, int no) {
+            for (Found f : of) if (Find.in(f.all[what], no)) return f;
+            return null;
+        }
     }
-    private Where where(String word, String whole) throws IOException {
+
+    private Where where(String word, boolean cases) throws IOException {
+        List<Latin.Reading> as = new ArrayList<>(List.of(new Latin.Reading(word, 0)));
+        if (Latin.is(word)) as.addAll(Latin.readings(word));
+        List<Found> of = new ArrayList<>();
+        for (Latin.Reading r : as) add(of, found(cases ? Names.stem(r.word()) : r.word(), r.word(), r.off() + (cases ? 5 : 0)));
+        // «Зеленая» where only «Зелена» is known: the endings of Russian adjectives.
+        if (of.isEmpty()) for (Latin.Reading r : as) if (Names.adjective(r.word())) add(of, found(Names.stem(r.word()), r.word(), r.off()));
+        int[][] all = new int[3][];
+        for (int k = 0; k < 3; k++) {
+            List<int[]> l = new ArrayList<>();
+            for (Found f : of) if (f.all[k].length > 0) l.add(f.all[k]);
+            all[k] = union(l);
+        }
+        return new Where(of, all);
+    }
+    private static void add(List<Found> of, Found f) {
+        if (!f.nowhere()) of.add(f);
+    }
+    private Found found(String word, String whole, int off) throws IOException {
         // A word of one or two letters, or a number, is looked for as it is.
         boolean begins = word.length() >= 3 && !Names.digits(word);
         int i = Arrays.binarySearch(firsts, word);
@@ -224,7 +246,7 @@ final class Find implements Closeable {
         }
         int[][] o = new int[3][];
         for (int k = 0; k < 3; k++) o[k] = union(all.get(k));
-        return new Where(o, exact);
+        return new Found(whole, off, o, exact);
     }
     private static int[] union(List<int[]> l) {
         if (l.size() == 1) return l.get(0);
@@ -303,7 +325,7 @@ final class Find implements Closeable {
 
     private record House(String number, int lat, int lon) {}
     /** The houses of a street with this very number, else those whose number goes on from it: «12» — «12а», «12/1». */
-    private List<House> houses(int no, Street s, String number) throws IOException {
+    private List<House> houses(int no, Street s, String number, String alike) throws IOException {
         List<House> whole = new ArrayList<>(), longer = new ArrayList<>();
         if (s.houses == 0) return whole;
         int p = pieceOf(HOUSES, no);
@@ -319,7 +341,7 @@ final class Find implements Closeable {
             if (n > want) break;
             if (n < want) continue;
             String full = n == 0 ? tail : n + tail, as = Names.house(full);
-            if (as.equals(number)) whole.add(new House(full, la, lo));
+            if (as.equals(number) || as.equals(alike)) whole.add(new House(full, la, lo));
             // «12/1» is no beginning of «12/14».
             else if (as.startsWith(number) && !Character.isDigit(as.charAt(number.length()))) longer.add(new House(full, la, lo));
         }
@@ -360,10 +382,13 @@ final class Find implements Closeable {
     List<Hit> find(String typed, double lat, double lon, int most) throws IOException {
         List<Query> all = Query.read(typed);
         List<Hit> hits = new ArrayList<>();
-        for (Query q : all) look(q, lat, lon, false, hits);
+        for (Query q : all) look(q, lat, lon, false, false, hits);
+        // «Леся Українка 26», «Lesya Ukrainka Blvd»: it is «бульвар Лесі Українки».
+        boolean street = hits.stream().anyMatch(h -> h.note.equals("street") || h.note.equals("house"));
+        if (!street) for (Query q : all) if (hits.isEmpty() || q.number != null || q.kind != 0) look(q, lat, lon, true, false, hits);
         if (hits.isEmpty()) for (Query q : all) {
             Query l = q.looser();
-            if (l != null) look(l, lat, lon, true, hits);
+            if (l != null) look(l, lat, lon, false, true, hits);
             if (!hits.isEmpty()) break;
         }
         if (hits.isEmpty()) for (Query q : all) {
@@ -371,7 +396,7 @@ final class Find implements Closeable {
             for (int i = 0; i < q.words.size() && q.words.size() > 1; i++) {
                 List<String> w = new ArrayList<>(q.words);
                 w.remove(i);
-                look(new Query(w, q.number, q.kind, q.doubt + 15), lat, lon, true, hits);
+                look(new Query(w, q.number, q.alike, q.kind, q.doubt + 15), lat, lon, false, true, hits);
             }
             if (!hits.isEmpty()) break;
         }
@@ -412,9 +437,10 @@ final class Find implements Closeable {
         return out;
     }
 
-    private void look(Query q, double lat, double lon, boolean less, List<Hit> hits) throws IOException {
+    /** What [q] finds, into [hits]; [cases]: its words in whatever case they stand there. */
+    private void look(Query q, double lat, double lon, boolean cases, boolean less, List<Hit> hits) throws IOException {
         Where[] w = new Where[q.words.size()];
-        for (int i = 0; i < w.length; i++) w[i] = where(q.words.get(i));
+        for (int i = 0; i < w.length; i++) w[i] = where(q.words.get(i), cases);
         TreeSet<Integer> streets = holding(OF_STREET, w, tStreets);
         if (q.number != null) {
             // «Село 7»: a village without streets.
@@ -425,16 +451,24 @@ final class Find implements Closeable {
         for (int no : best(streets, tStreets, lat, lon)) {
             Street s = street(no);
             // The words typed that are of the street, not of its settlement or of the part of it.
-            List<String> own = new ArrayList<>(), part = Names.words(s.part);
-            int whole = 0, telling = 0, begun = 0, of = 0;
-            for (int i = 0; i < w.length; i++) if (in(w[i].all[OF_STREET], no)) {
-                String x = q.words.get(i);
+            List<String> own = new ArrayList<>(), part = Names.words(s.part), said = new ArrayList<>(q.words);
+            int whole = 0, telling = 0, begun = 0, of = 0, off = 0;
+            for (int i = 0; i < w.length; i++) {
+                Found f = w[i].in(OF_STREET, no);
+                if (f == null) {
+                    f = w[i].in(0, s.town);
+                    if (f != null) off += f.off;
+                    continue;
+                }
+                String x = f.word;
+                said.set(i, x);
+                off += f.off;
                 if (begins(part, x) && !begins(Names.words(s.name + " " + s.old), x)) {
                     of++;
                     continue;
                 }
                 own.add(x);
-                boolean is = in(w[i].whole[OF_STREET], no);
+                boolean is = in(f.whole[OF_STREET], no);
                 if (is) whole++;
                 if (!Names.KINDS.containsKey(x)) {
                     begun++;
@@ -445,36 +479,40 @@ final class Find implements Closeable {
             if (of > 0 && own.isEmpty()) continue;
             String old = old(s, own);
             List<String> name = Names.words(old.isEmpty() ? s.name : old), tell = Names.telling(name);
-            double score = 20 - q.doubt - 3 * tKind[s.town] + 2 * whole + 4 * of + near(s.lat, s.lon, lat, lon) - (old.isEmpty() ? 0 : 2);
+            double score = 20 - q.doubt - off - 3 * tKind[s.town] + 2 * whole + 4 * of + near(s.lat, s.lon, lat, lon) - (old.isEmpty() ? 0 : 2);
             // All of its name typed, not a part of it.
             if (tell.isEmpty() ? whole > 0 : telling >= tell.size()) score += 4;
             else if (begun >= tell.size() && begun > 0) score += 2;
             int kind = Names.kind(name);
             if (q.kind != 0 && kind != 0) score += q.kind == kind ? 4 : -4;
             else if (kind == Names.STREET) score += 1;
-            if (q.number == null && beside(q.words, name)) score += 35;
+            if (q.number == null && beside(said, name)) score += 35;
             String where = town(s.town) + (s.part.isEmpty() ? "" : ", " + s.part);
             if (q.number == null) {
                 if (!s.name.isEmpty()) hits.add(new Hit(s.name, where, "street", old, s.lat / 1e5, s.lon / 1e5, score, less, s.wikidata));
                 continue;
             }
-            List<House> h = houses(no, s, q.number);
+            List<House> h = houses(no, s, q.number, q.alike);
             int block = q.number.indexOf('к');
             // «12 к2» where only 12 is known.
-            if (h.isEmpty() && block > 0) h = houses(no, s, q.number.substring(0, block));
+            if (h.isEmpty() && block > 0) h = houses(no, s, q.number.substring(0, block), null);
             if (h.isEmpty() && !s.name.isEmpty()) hits.add(new Hit(s.name, where, "street", old, s.lat / 1e5, s.lon / 1e5, score - 25, less, s.wikidata));
             for (House x : h.subList(0, Math.min(4, h.size()))) hits.add(new Hit((s.name.isEmpty() ? town[s.town] : s.name) + ", " + x.number, where, "house", old, x.lat / 1e5, x.lon / 1e5,
-                    score + (Names.house(x.number).equals(q.number) ? 30 : 20) - near(s.lat, s.lon, lat, lon) + near(x.lat, x.lon, lat, lon), less, 0));
+                    score + (Names.house(x.number).equals(q.number) ? 30 : Names.house(x.number).equals(q.alike) ? 28 : 20) - near(s.lat, s.lon, lat, lon) + near(x.lat, x.lon, lat, lon), less, 0));
         }
         if (q.number != null) return;
         for (int no : best(holding(OF_PLACE, w, tPlaces), tPlaces, lat, lon)) {
             Place p = place(no);
-            double score = 14 - q.doubt + near(p.lat, p.lon, lat, lon);
-            int whole = 0, begun = 0, size = Names.words(p.name).size();
-            for (Where x : w) if (in(x.all[OF_PLACE], no)) {
-                begun++;
-                if (in(x.whole[OF_PLACE], no)) whole++;
+            int whole = 0, begun = 0, off = 0, size = Names.words(p.name).size();
+            for (Where x : w) {
+                Found f = x.in(OF_PLACE, no);
+                if (f != null) {
+                    begun++;
+                    if (in(f.whole[OF_PLACE], no)) whole++;
+                } else f = x.in(0, p.town);
+                if (f != null) off += f.off;
             }
+            double score = 14 - q.doubt - off + near(p.lat, p.lon, lat, lon);
             score += 2 * whole + (whole >= size ? 6 : begun >= size ? 2 : 0);
             // A part of a town, a peak, a lake: more than a shop of the name.
             if (p.kind.startsWith("place=") || p.kind.startsWith("natural=")) score += 4;
@@ -492,7 +530,7 @@ final class Find implements Closeable {
 
     /** Which of the names a street had before is the one typed; "": what was typed is its name now, or it had no other. */
     private static String old(Street s, List<String> typed) {
-        if (s.old.isEmpty() || like(typed, Names.words(s.name)) > 0) return "";
+        if (s.old.isEmpty() || like(typed, Names.words(s.name)) > 0 || typed.stream().allMatch(Latin::is)) return "";
         String best = "";
         int most = -1;
         for (String o : s.old.split(", ")) {

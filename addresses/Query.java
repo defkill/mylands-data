@@ -9,26 +9,33 @@ final class Query {
     final List<String> words;
     /** As it is compared ([Names.house]); null: none. */
     final String number;
+    /** The same with its Latin letter as the Cyrillic one that looks like it, where that is another: «12b» is «12б», or «12в»; else null. */
+    final String alike;
     /** One of [Names.KINDS]; 0: not said. */
     final int kind;
     /** How much less likely this reading is than the first. */
     final int doubt;
 
-    Query(List<String> words, String number, int kind, int doubt) {
+    Query(List<String> words, String number, String alike, int kind, int doubt) {
         this.words = words;
         this.number = number;
+        this.alike = alike;
         this.kind = kind;
         this.doubt = doubt;
     }
     public String toString() {
-        return words + (number == null ? "" : " № " + number) + (kind == 0 ? "" : " kind " + kind) + (doubt == 0 ? "" : " −" + doubt);
+        return words + (number == null ? "" : " № " + number) + (alike == null ? "" : " (" + alike + ")") + (kind == 0 ? "" : " kind " + kind) + (doubt == 0 ? "" : " −" + doubt);
     }
 
-    /** A run of letters, or of digits, and what parts it from the one before: 0 nothing, else one of «,/-. ». */
-    private record Token(String text, boolean digits, char before) {}
+    /** A run of letters, or of digits, and what parts it from the one before: 0 nothing, else one of «,/-. »; [said]: the text, or what it says, in Latin letters, in ours: «St» is «вул». */
+    private record Token(String text, String said, boolean digits, char before) {}
 
-    private static final Set<String> FLAT = Names.folded("кв", "квартира", "оф", "офіс", "офис", "під'їзд", "подъезд", "под", "поверх", "этаж", "эт",
+    private static final Set<String> FLAT = Names.folded("кв", "квартира", "оф", "офіс", "офис", "під'їзд", "подъезд", "під", "под", "поверх", "этаж", "эт",
             "кімн", "кімната", "комн", "комната"),
+            // Of those the ones a number may stand before: «2 поверх», «2-й під'їзд».
+            FLOOR = Names.folded("під'їзд", "подъезд", "поверх", "этаж", "эт"),
+            // And these, when nothing follows: there is a «вулиця Під Дубом».
+            FLOOR_LAST = Names.folded("під", "под", "кв", "квартира", "оф", "офіс", "офис"),
             LETTER = Names.folded("літера", "літ", "литера", "лит"),
             HOUSE = Names.folded("буд", "будинок", "будинку", "д", "дом", "house"),
             PART = Names.folded("корпус", "корп", "к"),
@@ -37,8 +44,33 @@ final class Query {
             // The kinds of settlements.
             SETTLED = Names.folded("м", "місто", "г", "гор", "город", "с", "село", "сел", "селище", "пос", "посёлок", "смт", "пгт", "х", "хутір", "хутор",
                     "дер", "деревня"),
-            COUNTRY = Names.folded("Україна", "Украина", "Ukraine");
+            COUNTRY = Names.folded("Україна", "Украина"),
+            // «2-й» in Latin letters: «2-i», «1-sha», «3-tia»; and «2nd».
+            ORDINAL = Set.of("i", "y", "yi", "iy", "sha", "ha", "ga", "ta", "tia", "tya", "ma", "ya", "ho", "go", "oi"),
+            ENGLISH_ORDINAL = Set.of("st", "nd", "rd", "th");
+    /** What is said in Latin letters besides names, a word of ours first: shortened, or in English, as Google's map has it. */
+    private static final Map<String, String> SAID = new HashMap<>();
+    /** The words of ours that say what a thing is, long enough to be known in any spelling: «vulytsia», «vulitsya». */
+    private static final Set<String> KNOWN = new HashSet<>();
+    static {
+        for (String l : List.of("вул vul vulica ul street str st", "пров prov per lane ln", "просп prosp pr avenue ave av", "бульв bulv bul boulevard blvd", "пл pl square sq",
+                "шосе highway hwy", "узвіз descent", "наб nab embankment", "дорога road rd", "алея alley", "квартал quarter", "мкр mkr microdistrict",
+                "кв kv apt apartment flat", "оф office", "під'їзд entrance", "поверх floor", "кімн room", "літ lit", "буд bud dom d building bldg", "корп korp", "к k",
+                "область obl region", "район district", "м m", "с s", "смт smt", "Україна Ukraine")) {
+            String[] w = l.split(" ");
+            for (int i = 1; i < w.length; i++) SAID.put(Names.fold(w[i]), Names.fold(w[0]));
+        }
+        for (Set<String> l : List.of(Names.KINDS.keySet(), FLAT, LETTER, HOUSE, PART, AROUND, SETTLED, COUNTRY)) for (String w : l) if (w.length() > 3 && !Latin.is(w)) KNOWN.add(w);
+    }
+    /** [w] in our letters, where it is one of those words. */
+    static String said(String w) {
+        if (!Latin.is(w)) return w;
+        if (w.length() > 3 && !SAID.containsKey(w)) for (Latin.Reading r : Latin.readings(w)) if (KNOWN.contains(r.word())) return r.word();
+        return SAID.getOrDefault(w, w);
+    }
     static final int MOST_WORDS = 7;
+    /** Of a text pasted whole only the beginning is an address. */
+    private static final int LONGEST = 300;
 
     /** The ways to read [typed], the likeliest first: the last number as a house's, and every number as a word («8 Березня»). */
     static List<Query> read(String typed) {
@@ -46,24 +78,27 @@ final class Query {
         int n = t.size();
         boolean[] gone = new boolean[n];
         for (int i = 0; i < n; i++) {
-            Token x = t.get(i);
+            Token x = t.get(i), next = i + 1 < n ? t.get(i + 1) : null;
             if (gone[i]) continue;
+            int floor = floor(t, gone, i);
             if (x.digits) {
                 // A postcode; «8-го», «1-ша»: the number alone.
                 if (x.text.length() == 5) gone[i] = true;
-                if (i + 1 < n && t.get(i + 1).before == '-' && Names.ORDINAL.contains(t.get(i + 1).text)) gone[i + 1] = true;
-            } else if (i > 0 && FLAT.contains(x.text) && i + 1 < n && t.get(i + 1).digits) {
-                gone[i] = gone[i + 1] = true;
-                if (i + 2 < n && t.get(i + 2).before == 0) gone[i + 2] = true;
-            } else if (i > 0 && LETTER.contains(x.text) && i + 1 < n && t.get(i + 1).text.length() == 1) {
+                if (next != null && ordinal(next)) gone[i + 1] = true;
+            } else if (floor >= 0) {
+                gone[floor] = gone[i] = true;
+            } else if (i > 0 && FLAT.contains(x.said) && next != null && next.digits) {
+                // «кв. 7», «оф. 12а», «кв. 4/5».
+                for (int end = numbers(t, i + 1, new StringBuilder()), j = i; j < end; j++) gone[j] = true;
+            } else if (i > 0 && LETTER.contains(x.said) && next != null && next.text.length() == 1) {
                 // «10 літ. А»: a part of house 10 that few maps have.
                 gone[i] = gone[i + 1] = true;
-            } else if (AROUND.contains(x.text)) {
+            } else if (AROUND.contains(x.said)) {
                 if (i > 0 && !t.get(i - 1).digits && x.before == ' ') gone[i - 1] = gone[i] = true;
-                else if (i + 1 < n && !t.get(i + 1).digits && t.get(i + 1).before != ',') gone[i] = gone[i + 1] = true;
-            } else if (COUNTRY.contains(x.text) || x.text.length() == 1 && x.before != 0 && i + 1 < n && !t.get(i + 1).digits
+                else if (next != null && !next.digits && next.before != ',') gone[i] = gone[i + 1] = true;
+            } else if (COUNTRY.contains(x.said) || x.text.length() == 1 && x.before != 0 && next != null && !next.digits
                     // «Т. Шевченка»: the name alone tells; «м. Дніпро» goes the same way.
-                    && t.get(i + 1).before == '.') gone[i] = true;
+                    && next.before == '.') gone[i] = true;
         }
         // The house's number: the one said to be it, else the last with a name before it.
         int at = -1;
@@ -72,41 +107,70 @@ final class Query {
             Token x = t.get(i);
             if (gone[i]) continue;
             if (!x.digits) {
-                if (HOUSE.contains(x.text) && i + 1 < n && t.get(i + 1).digits && !gone[i + 1]) {
+                if (HOUSE.contains(x.said) && i + 1 < n && t.get(i + 1).digits && !gone[i + 1]) {
                     gone[i] = true;
                     at = i + 1;
                     said = true;
-                } else if (!SETTLED.contains(x.text) && Names.KINDS.getOrDefault(x.text, 0) != Names.STREET) named = true;
+                } else if (!SETTLED.contains(x.said) && Names.KINDS.getOrDefault(x.said, 0) != Names.STREET) named = true;
             } else {
-                boolean ordinal = i + 1 < n && gone[i + 1] && t.get(i + 1).before == '-';
-                if (!said && named && !ordinal && x.text.length() <= 4 && !(at >= 0 && partOf(t, at, i))) at = i;
+                // «36/2 Хрещатик»: the second of them begins no number.
+                boolean more = i > 0 && t.get(i - 1).digits && (x.before == '/' || x.before == '-');
+                if (!said && named && !more && !eighth(t, gone, i) && x.text.length() <= 4 && !(at >= 0 && partOf(t, at, i))) at = i;
                 named = true;
             }
         }
         List<Query> out = new ArrayList<>();
-        if (at >= 0) {
-            boolean[] without = gone.clone();
-            StringBuilder number = new StringBuilder();
-            int end = house(t, at, number);
-            for (int i = at; i < end; i++) without[i] = true;
-            add(out, t, without, Names.house(number.toString()), 0);
-        }
+        if (at >= 0) withHouse(out, t, gone, at, 0);
         // Every number a word; but not where one stands twice: «2-й Одеський провулок, 2».
         boolean any = false, twice = false;
         for (int i = 0; i < n; i++) if (t.get(i).digits && !gone[i]) {
             any = true;
             for (int j = 0; j < i; j++) twice |= !gone[j] && t.get(j).text.equals(t.get(i).text);
         }
-        if (!any || !said && !twice) add(out, t, gone, null, 0);
-        // «36 Хрещатик».
-        if (at < 0 && n > 1 && t.get(0).digits && !gone[0] && t.get(0).text.length() <= 4 && !t.get(1).digits) {
-            boolean[] without = gone.clone();
-            StringBuilder number = new StringBuilder();
-            int end = house(t, 0, number);
-            for (int i = 0; i < end; i++) without[i] = true;
-            if (end < n) add(out, t, without, Names.house(number.toString()), 12);
+        if (!any || !said && !twice) add(out, t, gone, null, null, 0);
+        // «36 Хрещатик», «01001, 36/2 Хрещатик».
+        int first = 0;
+        while (first < n && gone[first]) first++;
+        if (at < 0 && first < n && t.get(first).digits && !eighth(t, gone, first) && t.get(first).text.length() <= 4) {
+            int name = house(t, first, new StringBuilder());
+            if (name < n && !t.get(name).digits) withHouse(out, t, gone, first, 12);
         }
         return out;
+    }
+
+    /** The reading with the house's number from token [at] on, where there is anything besides. */
+    private static void withHouse(List<Query> out, List<Token> t, boolean[] gone, int at, int doubt) {
+        boolean[] without = gone.clone();
+        StringBuilder b = new StringBuilder();
+        for (int i = at, end = house(t, at, b); i < end; i++) without[i] = true;
+        String number = Names.house(b.toString()), as = t.stream().anyMatch(x -> x.text.length() > 2 && Latin.is(x.text)) ? Names.house(Latin.letters(b.toString())) : number;
+        add(out, t, without, as, as.equals(number) ? null : number, doubt);
+    }
+
+    /** Whether [x], after a number, makes it «the eighth». */
+    private static boolean ordinal(Token x) {
+        return x.before == '-' && (Names.ORDINAL.contains(x.text) || ORDINAL.contains(x.text)) || x.before == 0 && ENGLISH_ORDINAL.contains(x.text);
+    }
+    /** Whether the number at [i] is «the eighth». */
+    private static boolean eighth(List<Token> t, boolean[] gone, int i) {
+        return i + 1 < t.size() && gone[i + 1] && ordinal(t.get(i + 1));
+    }
+
+    /** For «поверх» or its like at [i], the number said before it, not after: «36, 2 поверх», «36, 2-й під'їзд»; −1: none is. */
+    private static int floor(List<Token> t, boolean[] gone, int i) {
+        Token x = t.get(i), next = i + 1 < t.size() ? t.get(i + 1) : null;
+        boolean last = FLOOR_LAST.contains(x.said);
+        if (!last && !FLOOR.contains(x.said)) return -1;
+        int p = i - 1;
+        boolean eighth = p > 0 && t.get(p - 1).digits && eighth(t, gone, p - 1);
+        if (eighth) p--;
+        if (p < 0 || gone[p] || !t.get(p).digits || t.get(p).before == '/' || t.get(p).before == '-') return -1;
+        // Whether another number, before it, may be the house's.
+        boolean another = false;
+        for (int j = 0; j < p; j++) another |= t.get(j).digits && !gone[j];
+        if (last) return another && (next == null || next.before == ',') ? p : -1;
+        // «36 поверх 2» is not «36 поверх», and «36, 2 під'їзд 3 поверх» is.
+        return eighth || next == null || !next.digits || another && t.get(p).before == ',' ? p : -1;
     }
 
     /** Whether token [i] is still of the house's number begun at [at]: «12/3», «12-14», «12 к 2». */
@@ -117,7 +181,7 @@ final class Query {
     /** The house's number from token [at] on, put into [out]; the token after it. */
     private static int house(List<Token> t, int at, StringBuilder out) {
         int n = t.size(), i = numbers(t, at, out);
-        if (i + 1 < n && PART.contains(t.get(i).text) && t.get(i + 1).before != ',') {
+        if (i + 1 < n && PART.contains(t.get(i).said) && t.get(i + 1).before != ',') {
             if (t.get(i + 1).digits) i = numbers(t, i + 1, out.append('к'));
             else if (t.get(i + 1).text.length() == 1 && t.get(i).text.length() > 1) {
                 out.append('к').append(t.get(i + 1).text);
@@ -140,14 +204,14 @@ final class Query {
         Token x = t.get(i);
         if (x.digits || x.text.length() != 1 || x.before != 0 && x.before != '-' && x.before != ' ') return i;
         Token next = i + 1 < t.size() ? t.get(i + 1) : null;
-        if (PART.contains(x.text) && next != null && next.digits) return i;
-        if (x.before == ' ' && next != null && (next.before == '.' || SETTLED.contains(x.text) && !next.digits)) return i;
+        if (PART.contains(x.said) && next != null && next.digits) return i;
+        if (x.before == ' ' && next != null && (next.before == '.' || SETTLED.contains(x.said) && !next.digits)) return i;
         out.append(x.text);
         return i + 1;
     }
 
     /** The reading without the tokens that are [gone]; twice where the kind of a street may be its name: «Набережна», «Майдан». */
-    private static void add(List<Query> out, List<Token> t, boolean[] gone, String number, int doubt) {
+    private static void add(List<Query> out, List<Token> t, boolean[] gone, String number, String alike, int doubt) {
         List<String> words = new ArrayList<>(), all = new ArrayList<>();
         int kind = 0, named = 0, other = 0;
         for (int i = 0; i < t.size(); i++) {
@@ -158,17 +222,17 @@ final class Query {
                 continue;
             }
             // «Селище» may be the name itself.
-            if (gone[i] || SETTLED.contains(x.text) && (x.text.length() < 4 || i + 1 < t.size() && ",-".indexOf(t.get(i + 1).before) < 0)) continue;
-            int k = Names.KINDS.getOrDefault(x.text, 0);
+            if (gone[i] || SETTLED.contains(x.said) && (x.said.length() < 4 || i + 1 < t.size() && ",-".indexOf(t.get(i + 1).before) < 0)) continue;
+            int k = Names.KINDS.getOrDefault(x.said, 0);
             if (kind == 0 || kind == Names.QUAY) kind = k != 0 ? k : kind;
             if (k == 0) words.add(x.text);
             else if (k == Names.SQUARE || k == Names.QUAY) named = k;
             else other = k;
-            if (k != Names.STREET) all.add(Names.whole(x.text));
+            if (k != Names.STREET) all.add(k == 0 ? x.text : Names.whole(x.said));
         }
-        if (!words.isEmpty()) out.add(new Query(few(words), number, kind, doubt));
+        if (!words.isEmpty()) out.add(new Query(few(words), number, alike, kind, doubt));
         if (all.isEmpty() || !words.isEmpty() && named == 0) return;
-        out.add(new Query(few(all), number, other, doubt));
+        out.add(new Query(few(all), number, alike, other, doubt));
     }
     private static List<String> few(List<String> words) {
         return words.size() > MOST_WORDS ? List.copyOf(words.subList(0, MOST_WORDS)) : words;
@@ -178,12 +242,12 @@ final class Query {
     Query looser() {
         List<String> w = words.stream().filter(x -> x.length() > 2 && !Names.digits(x)).toList();
         String n = number == null || Names.number(number) == 0 ? null : Integer.toString(Names.number(number));
-        return w.isEmpty() || w.size() == words.size() && Objects.equals(n, number) ? null : new Query(w, n, kind, doubt + 10);
+        return w.isEmpty() || w.size() == words.size() && Objects.equals(n, number) ? null : new Query(w, n, null, kind, doubt + 10);
     }
 
     private static List<Token> tokens(String typed) {
         List<Token> out = new ArrayList<>();
-        String l = typed.toLowerCase(Locale.ROOT);
+        String l = (typed.length() > LONGEST ? typed.substring(0, LONGEST) : typed).toLowerCase(Locale.ROOT);
         StringBuilder b = new StringBuilder();
         boolean digits = false;
         char gap = ' ';
@@ -192,7 +256,8 @@ final class Query {
             if (c == 0) continue;
             boolean digit = Character.isDigit(c);
             if (b.length() > 0 && (c == ' ' || digit != digits)) {
-                put(out, new Token(b.toString(), digits, gap));
+                String text = b.toString();
+                put(out, new Token(text, said(text), digits, gap));
                 b.setLength(0);
                 gap = 0;
             }
@@ -209,15 +274,15 @@ final class Query {
         Token last = out.isEmpty() ? null : out.get(out.size() - 1);
         if (last != null && !last.digits && !t.digits && t.before == '-') {
             String whole = switch (last.text + "-" + t.text) {
-                case "б-р" -> "булвар";
-                case "пр-т", "пр-кт", "просп-т" -> "проспект";
+                case "б-р", "b-r" -> "булвар";
+                case "пр-т", "пр-кт", "просп-т", "pr-t", "pr-kt" -> "проспект";
                 case "кв-л" -> "квартал";
                 case "м-н", "мкр-н" -> "микрорайон";
-                case "р-н" -> "район";
+                case "р-н", "r-n" -> "район";
                 default -> null;
             };
             if (whole != null) {
-                out.set(out.size() - 1, new Token(whole, false, last.before));
+                out.set(out.size() - 1, new Token(whole, whole, false, last.before));
                 return;
             }
         }

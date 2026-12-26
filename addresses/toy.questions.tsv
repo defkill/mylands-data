@@ -74,6 +74,84 @@ UA-99	-	Калинова
 UA-99	-	Тестова
 UA-98	-	Столична 36
 UA-98	48.75,35.70	столична
+# What stands beside the house: flats, floors, entrances, the postcode, the number before the street.
+UA-99	48.45,35.05	Зелена 12, кв. 4/5
+UA-99	48.45,35.05	Зелена 12, кв. 4-5
+UA-99	48.45,35.05	Зелена 12 кв 7а
+UA-99	48.45,35.05	Зелена, буд. 20/2, оф. 1/2
+UA-99	48.45,35.05	Зелена 12, 2 поверх
+UA-99	48.45,35.05	Зелена 12, поверх 2
+UA-99	48.45,35.05	Зелена 12, 2-й під'їзд
+UA-99	48.45,35.05	Зелена 12, 2-й этаж
+UA-99	48.45,35.05	Зелена 12, під. 2, 3 поверх, кв. 7
+UA-99	48.45,35.05	Зелена 12 2 під
+UA-99	48.45,35.05	Зелена 12, 2 під'їзд 3 поверх
+UA-99	48.45,35.05	49000, 12 Зелена
+UA-99	48.45,35.05	49000, Містечко, Зелена 12
+UA-99	48.45,35.05	20/2 Зелена
+UA-99	48.45,35.05	49000, 20/2 Зелена
+UA-99	48.45,35.05	Зелена 20/2, 2 поверх
+UA-99	48.45,35.05	вулиця Під Дубом, 2
+UA-99	48.45,35.05	Під Дубом 2
+UA-99	48.45,35.05	Під Дубом
+UA-99	48.45,35.05	2-й Зелений провулок, 2, 2 поверх
+UA-99	48.45,35.05	8 Березня 8, 2-й під’їзд
+UA-99	48.45,35.05	8-го Березня, 8, кв. 8/8
+# Names in Latin letters: as Ukraine spells them, as Google has them, as the map has them in English, from the Russian, and as anybody may.
+UA-99	48.45,35.05	Zelena 12
+UA-99	48.45,35.05	vulytsia Zelena, 14a
+UA-99	48.45,35.05	vul. Zelena, bud. 14-A, kv. 5
+UA-99	48.45,35.05	Zelena St, 12, Mistechko, Ukraine, 49000
+UA-99	48.45,35.05	12 Zelena Street, Mistechko
+UA-99	48.45,35.05	20/2 Zelena St
+UA-99	48.45,35.05	Zelena 22 korp. 3
+UA-99	48.45,35.05	Zelena 22b
+UA-99	48.45,35.05	Zelena St 12, 2nd floor, apt 4/5
+UA-99	48.45,35.05	ulitsa Zelyonaya 12
+UA-99	48.45,35.05	zel
+UA-99	48.45,35.05	Freedom Square 1
+UA-99	48.45,35.05	Freedom
+UA-99	48.45,35.05	Voli Square, 1
+UA-99	48.45,35.05	maidan Voli 1
+UA-99	48.45,35.05	Lesi Ukrainky 8
+UA-99	48.45,35.05	Lesia Ukrainka Street, 8
+UA-99	48.45,35.05	Lesya Ukrainka Blvd 8
+UA-99	48.45,35.05	Lesi Ukrayinki 8
+UA-99	48.45,35.05	Леся Українка 8
+UA-99	48.45,35.05	prospekt Ivana Franka, 50
+UA-99	48.45,35.05	Ivan Franko Ave 50
+UA-99	48.45,35.05	2-i Zelenyi provulok, 2
+UA-99	48.45,35.05	2nd Zeleny Lane 2
+UA-99	48.45,35.05	8 Bereznia
+UA-99	48.45,35.05	8 Marta 3
+UA-99	48.45,35.05	Dniprovska Embankment 4
+UA-99	48.45,35.05	Naberezhna 4
+UA-99	48.45,35.05	Naberezhna vulytsia, 4
+UA-99	48.45,35.05	Sadovaja vulica 7
+UA-99	48.45,35.05	Okraina, Sadova 7
+UA-99	48.45,35.05	City Museum
+UA-99	48.45,35.05	muzei
+UA-99	48.45,35.05	apteka
+UA-99	48.45,35.05	Khlib
+UA-99	48.45,35.05	Hlib
+UA-99	48.45,35.05	Tykha
+UA-99	48.45,35.05	Krutyi
+UA-99	48.45,35.05	Kruty descent
+UA-99	48.45,35.05	Tiniava 4
+UA-99	48.45,35.05	Tinyava 4
+UA-99	48.45,35.05	Pid Dubom 2
+UA-99	48.45,35.05	Sofia
+UA-99	48.45,35.05	b
+UA-99	-	Smalltown, Zelena 14a
+UA-99	-	Gorodok, Zelenaya 14
+UA-99	-	Selo-na-Hori, Zelena 1
+UA-99	-	Vyshneve, Persha 7
+UA-99	-	Vishnyovoye 11
+UA-99	-	Yahidne, Polova 3
+UA-99	-	Kalynove, Pol’ova 3
+UA-99	-	Myrne, Stepnaya 5
+UA-98	-	Stolychna 36
+UA-98	-	Stolichnaya St., 36
 # Houses of the made-up region, taken at random.
 UA-97	-	Багорка, 6-й Рікиа провулок, 25
 UA-97	46.7005,31.3208	вулиця Весеа Педулиса 57
@@ -195,3 +273,56 @@ UA-97	-	Шариове, провулок Лявеа, 20-Б
 UA-97	46.8426,31.9626	4-й Фариа провулок 55-Б
 UA-97	46.8430,31.2517	Вергі
 UA-97	46.6620,31.6390	прову 17-Б
+# Some of them once more, in Latin letters.
+UA-97	-	Bahorka, 6-i Rikya provulok, 25
+UA-97	46.4351,31.0324	provu 25a
+UA-97	46.7354,31.3552	Myrri
+UA-97	46.7332,31.7474	vulyts 11-B
+UA-97	46.6623,31.7096	vulytsia Birvala Hikhohora 36-B
+UA-97	-	Sekyne, Sashamoa vulytsia, 53/2
+UA-97	46.4029,31.3532	Rybaa
+UA-97	46.6256,31.2493	provu 5/2
+UA-97	46.8834,31.5300	Shafar
+UA-97	46.8036,31.9236	vulytsia Myrliakya Sazutsea 55 k3
+UA-97	-	Vesane, vulytsia Valchaa, 16 k3
+UA-97	46.4410,31.1388	provu 40-B
+UA-97	-	Zubaka, 5-i Ridorsaa provulok, 28-B
+UA-97	46.4744,31.9578	Namyr
+UA-97	46.8051,31.2823	vulytsia Rytua Molysa 26
+UA-97	46.2882,31.1762	provu 54
+UA-97	-	Shcheshcheka, vulytsia Zhomyra, 27 k3
+UA-97	46.3306,31.3525	kykyzh 12-B
+UA-97	46.3255,31.3188	Dorshche
+UA-97	46.7713,31.4943	vulytsia Kamyrshaa 40a
+UA-97	-	Mohiiv, provulok Zunabira, 43a
+UA-97	46.7006,31.6048	1-i Tushaa provulok 54a
+UA-97	46.0726,31.1095	kavel 5/2
+UA-97	46.8088,31.3182	Hivea
+UA-97	-	Lystuka, provulok Myrkylysa, 31
+UA-97	46.3674,31.4265	provulok Hihia 45
+UA-97	-	Valdorka, provulok Liatselysa, 37-B
+UA-97	46.3681,31.5007	kazud 37-B
+UA-97	46.2873,31.3893	Naver
+UA-97	46.1038,31.0683	3-i Ververa provulok 45
+UA-97	46.8781,31.8519	Morib
+UA-97	-	Valsonka, vulytsia Hibirvera Khokysona, 49
+UA-97	46.4747,31.1423	myrmy 31
+UA-97	46.2129,31.3529	vulytsia Pehora Lysshatua 11-B
+UA-97	46.7694,31.0347	Vehor
+UA-97	46.7329,31.0363	vulytsia Birniahora Valrya 15 k3
+UA-97	-	Zhozuiv, vulytsia Sekya, 8
+UA-97	46.3999,31.1395	provu 10 k3
+UA-97	46.0729,31.5324	Dutsea
+UA-97	46.5478,31.2481	provu 3
+UA-97	46.7301,31.2107	vulytsia Shanamyra Myrtsea 42
+UA-97	-	Pefaiv, vulytsia Dornasona Zhohora, 33a
+UA-97	46.4052,31.8162	Dupesh
+UA-97	46.4394,31.7836	lyspe 53
+UA-97	46.9193,31.0391	Rilial
+UA-97	46.6268,31.7085	1-i Liarikya provulok 9
+UA-97	-	Shavaliv, 6-i Chashchefaa provulok, 42a
+UA-97	46.5120,31.3190	natsets 19
+UA-97	-	Dorshcheiv, provulok Birmoa, 11
+UA-97	46.6931,31.4593	Hishchem
+UA-97	46.8426,31.9626	4-i Farya provulok 55-B
+UA-97	46.6620,31.6390	provu 17-B

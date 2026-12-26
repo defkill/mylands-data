@@ -95,6 +95,22 @@ final class Pack {
         return out;
     }
 
+    /** Words of English names that lead to nothing. */
+    private static final Set<String> SMALL = Set.of("the", "and", "for", "near", "from", "with");
+    /**
+     * Words that are to lead to a thing too: those of what it is called in English that are read as none of [to], which do already — «Independence
+     * Square» for «майдан Незалежності», but nothing of «Khreshchatyk Street».
+     */
+    private static List<String> english(String name, Set<String> to) {
+        List<String> out = new ArrayList<>();
+        for (String w : Names.words(name)) if (w.length() > 2 && Latin.is(w) && !SMALL.contains(w) && Query.said(w).equals(w) && !leads(w, to)) out.add(w);
+        return out;
+    }
+    private static boolean leads(String latin, Set<String> to) {
+        for (Latin.Reading r : Latin.readings(latin)) for (String w : to) if (w.equals(r.word()) || r.word().length() > 2 && w.startsWith(r.word())) return true;
+        return false;
+    }
+
     static Told write(File f, String code, String region, String date, List<Gather.Town> towns, Russian ofTowns, Russian ofStreets) throws IOException {
         towns.sort(Comparator.comparing((Gather.Town t) -> Names.fold(t.name)).thenComparing(t -> t.lat).thenComparing(t -> t.lon));
         Pieces towns_ = new Pieces(16384), streets_ = new Pieces(16384), houses_ = new Pieces(16384), places_ = new Pieces(16384), words_ = new Pieces(8192);
@@ -127,6 +143,7 @@ final class Pack {
             towns_.end();
             Set<String> to = words(Names.words(t.name), Names.words(t.ru), ofTowns);
             for (String o : t.old) to.addAll(Names.words(o));
+            to.addAll(english(t.en, to));
             for (String w : to) list(words, w, 0).add(i);
         }
         towns_.flush();
@@ -160,6 +177,7 @@ final class Pack {
             Set<String> to = words(sought(s.name), sought(s.ru), ofStreets);
             to.addAll(words(sought(s.old), sought(s.oldRu), ofStreets));
             to.addAll(Names.words(s.part));
+            to.addAll(english(s.en, to));
             for (String w : to) list(words, w, 1).add(s.no);
         }
         streets_.flush();
@@ -184,6 +202,7 @@ final class Pack {
             places_.end();
             Set<String> to = new LinkedHashSet<>(Names.words(p.name));
             to.addAll(Names.words(p.ru));
+            to.addAll(english(p.en, to));
             for (String w : to) list(words, w, 2).add(p.no);
         }
         places_.flush();
