@@ -3,7 +3,7 @@
  "date": "2026-12-26",
  "attribution": "Wikipedia contributors",
  "license": "CC-BY-SA-4.0",
- "base": "https://github.com/defkill/mylands-data/releases/download/2026.12.26-articles-4/",
+ "base": "https://github.com/defkill/mylands-data/releases/download/2026.12.26-articles-6/",
  "regions": [
   {
    "code": "UA-05",
@@ -19,14 +19,14 @@
     "zh": "文尼察州"
    },
    "file": "UA-05.mlw",
-   "bytes": 760050,
-   "sha256": "46435f26d383b776db6edbf8a50fc021dcc915982d261dba00df65434da31eb2",
+   "bytes": 833348,
+   "sha256": "f3bcf7c1c9af836ce4fbba07bb3f4df76fda0a3168497c90980db1e31dfca720",
    "date": "2026-12-26",
-   "places": 2430,
-   "uk": 2421,
-   "ru": 1769,
-   "en": 169,
-   "pictures": 1172
+   "places": 2822,
+   "uk": 2813,
+   "ru": 1772,
+   "en": 175,
+   "pictures": 1329
   },
   {
    "code": "UA-07",
@@ -42,14 +42,14 @@
     "zh": "沃伦州"
    },
    "file": "UA-07.mlw",
-   "bytes": 651458,
-   "sha256": "fdcae1b66b31c0f4d010c37ae0b211154ef5470bb83a9b37c92cb44389d49a4d",
+   "bytes": 699475,
+   "sha256": "f916c4f08ae056c50bbd2871d6e7cbd2e6cca06ef5b652f695853866a8bf1ef2",
    "date": "2026-12-26",
-   "places": 1999,
-   "uk": 1977,
-   "ru": 1317,
-   "en": 161,
-   "pictures": 972
+   "places": 2213,
+   "uk": 2190,
+   "ru": 1323,
+   "en": 167,
+   "pictures": 1045
   },
   {
    "code": "UA-09",
@@ -65,14 +65,14 @@
     "zh": "卢甘斯克州"
    },
    "file": "UA-09.mlw",
-   "bytes": 550761,
-   "sha256": "48870b0891d9f108b7d82c32878ddae1358522b0a52a33810ce5ee773c443d70",
+   "bytes": 639693,
+   "sha256": "ddcdba8892e60de5eb06570f810f040471ffb0d6b349faf24c0d86573223ce1c",
    "date": "2026-12-26",
-   "places": 1632,
-   "uk": 1554,
-   "ru": 1353,
-   "en": 317,
-   "pictures": 564
+   "places": 2025,
+   "uk": 1946,
+   "ru": 1367,
+   "en": 351,
+   "pictures": 639
   },
   {
    "code": "UA-12",
@@ -88,14 +88,14 @@
     "zh": "第聂伯罗彼得罗夫斯克州"
    },
    "file": "UA-12.mlw",
-   "bytes": 855705,
-   "sha256": "d5a868148362f5d3455673f9926b52caef8836f39a18722ede02e77e5ea3e5fa",
+   "bytes": 963192,
+   "sha256": "bf6ecd5ee6858389eec9ae468381961ccfb7f980a4325d65cdc08f41167ef557",
    "date": "2026-12-26",
-   "places": 2931,
-   "uk": 2688,
-   "ru": 2500,
-   "en": 296,
-   "pictures": 1103
+   "places": 3436,
+   "uk": 3187,
+   "ru": 2511,
+   "en": 308,
+   "pictures": 1266
   },
   {
    "code": "UA-14",
@@ -111,14 +111,14 @@
     "zh": "顿涅茨克州"
    },
    "file": "UA-14.mlw",
-   "bytes": 1063048,
-   "sha256": "b2491b4614a76e08d0e8baf42f16a139c7b51c01805c088e62c8248efbca903a",
+   "bytes": 1195379,
+   "sha256": "0a1febf9f0a5661e8865ab8249d2f06a065c70108e196f3a29fd256ba24002d3",
    "date": "2026-12-26",
-   "places": 2380,
-   "uk": 2329,
-   "ru": 2077,
-   "en": 799,
-   "pictures": 1217
+   "places": 2900,
+   "uk": 2844,
+   "ru": 2108,
+   "en": 851,
+   "pictures": 1357
   },
   {
    "code": "UA-18",
@@ -134,14 +134,14 @@
     "zh": "日托米尔州"
    },
    "file": "UA-18.mlw",
-   "bytes": 724135,
-   "sha256": "9eab5f35d6728efd59ba2a748138d6bf507ce0cb9845471786194ac9dfd63060",
+   "bytes": 796836,
+   "sha256": "ce33c1b725bf03c5eaf29d6cc9b25e1d035af5d95e2adcc654cc3ff487261062",
    "date": "2026-12-26",
-   "places": 2567,
-   "uk": 2533,
-   "ru": 1969,
-   "en": 185,
-   "pictures": 791
+   "places": 2997,
+   "uk": 2962,
+   "ru": 1975,
+   "en": 190,
+   "pictures": 865
   },
   {
    "code": "UA-21",
@@ -157,14 +157,14 @@
     "zh": "外喀尔巴阡州"
    },
    "file": "UA-21.mlw",
-   "bytes": 628398,
-   "sha256": "89a2647f82ea77ef0f7bdc3a515e38e0cfbafa44e38dc98ef2b7d53aa9ef3d7d",
+   "bytes": 692299,
+   "sha256": "b3a51ff23eba973f080bd1671f151d513b005444895cd80ee43657455311f93c",
    "date": "2026-12-26",
-   "places": 1535,
-   "uk": 1499,
-   "ru": 964,
-   "en": 234,
-   "pictures": 922
+   "places": 1914,
+   "uk": 1877,
+   "ru": 971,
+   "en": 240,
+   "pictures": 1014
   },
   {
    "code": "UA-23",
@@ -180,14 +180,14 @@
     "zh": "扎波罗热州"
    },
    "file": "UA-23.mlw",
-   "bytes": 630263,
-   "sha256": "9bf630cb80aa42e8fb9ad2bde70600724b52e95be1f9507049b04b9f20e8a5b8",
+   "bytes": 700798,
+   "sha256": "6f5fc16e7fb2c29a913bd246ca8e9ce624f0d40e7f66e737936bdc59b6938bce",
    "date": "2026-12-26",
-   "places": 2032,
-   "uk": 1739,
-   "ru": 1726,
-   "en": 267,
-   "pictures": 799
+   "places": 2325,
+   "uk": 2031,
+   "ru": 1730,
+   "en": 332,
+   "pictures": 881
   },
   {
    "code": "UA-26",
@@ -203,14 +203,14 @@
     "zh": "伊万诺-弗兰科夫斯克州"
    },
    "file": "UA-26.mlw",
-   "bytes": 634416,
-   "sha256": "3f85dc5fa08fda94159689ef891088fab3f5d9a4de5e67cd59b5779ba97a4348",
+   "bytes": 712908,
+   "sha256": "6b99202bcffc0a05b3ec7c5d7732b58184405d1f8fca5c3d5b177ac17a59db4a",
    "date": "2026-12-26",
-   "places": 1868,
-   "uk": 1854,
-   "ru": 1116,
-   "en": 349,
-   "pictures": 1167
+   "places": 2379,
+   "uk": 2365,
+   "ru": 1121,
+   "en": 355,
+   "pictures": 1332
   },
   {
    "code": "UA-30",
@@ -226,14 +226,14 @@
     "zh": "基辅"
    },
    "file": "UA-30.mlw",
-   "bytes": 1969086,
-   "sha256": "6bde3a8c2e5263e3638695704cedacfe1191786db1e54aaa4b5cae211676bf35",
+   "bytes": 2132139,
+   "sha256": "7a21cb66a49d44a3c79a3dbdded9a9847ea0756d4f3c688fb145f6c9ef82b2b2",
    "date": "2026-12-26",
-   "places": 4391,
-   "uk": 4283,
-   "ru": 2152,
-   "en": 703,
-   "pictures": 2985
+   "places": 4909,
+   "uk": 4799,
+   "ru": 2188,
+   "en": 734,
+   "pictures": 3206
   },
   {
    "code": "UA-32",
@@ -249,14 +249,14 @@
     "zh": "基辅州"
    },
    "file": "UA-32.mlw",
-   "bytes": 801832,
-   "sha256": "805dd2eb61ec3df0ae98f72d0426635f28c58f7a0cab1d55501e771b33611292",
+   "bytes": 900008,
+   "sha256": "caa52cb66ba0ef54508d3d11754c3480393a821132e75f665cb2ed28f5e0fa3e",
    "date": "2026-12-26",
-   "places": 2155,
-   "uk": 2135,
-   "ru": 1556,
-   "en": 301,
-   "pictures": 1343
+   "places": 2598,
+   "uk": 2578,
+   "ru": 1567,
+   "en": 357,
+   "pictures": 1473
   },
   {
    "code": "UA-35",
@@ -272,14 +272,14 @@
     "zh": "基洛沃格勒州"
    },
    "file": "UA-35.mlw",
-   "bytes": 393417,
-   "sha256": "0010145167bd10758da80e6bb7fec518042ec99cabbcb14cc3ac9a227c564f51",
+   "bytes": 433783,
+   "sha256": "42b6c3447ec367bb49234ad9bbdeb9dada9679362ebddb7ce587750b26f985c2",
    "date": "2026-12-26",
-   "places": 1466,
-   "uk": 1454,
-   "ru": 1215,
-   "en": 128,
-   "pictures": 389
+   "places": 1710,
+   "uk": 1698,
+   "ru": 1216,
+   "en": 130,
+   "pictures": 445
   },
   {
    "code": "UA-40",
@@ -295,14 +295,14 @@
     "zh": "塞瓦斯托波尔"
    },
    "file": "UA-40.mlw",
-   "bytes": 330688,
-   "sha256": "92f32f189da4e4554ea33c279d2df153e98a61025c3667d0f6d19a0abb7e6cd5",
+   "bytes": 340710,
+   "sha256": "dbe97e43466b952222890116248eb91411e1689ac07358f019f2adb78f758dd6",
    "date": "2026-12-26",
-   "places": 590,
-   "uk": 499,
-   "ru": 492,
-   "en": 76,
-   "pictures": 484
+   "places": 625,
+   "uk": 534,
+   "ru": 497,
+   "en": 77,
+   "pictures": 512
   },
   {
    "code": "UA-43",
@@ -318,14 +318,14 @@
     "zh": "克里米亚自治共和国"
    },
    "file": "UA-43.mlw",
-   "bytes": 1832602,
-   "sha256": "b4f0223537cc2b014cc3845a339a2b1d09d1e1e2022c1ae530cd1b3667938603",
+   "bytes": 1881328,
+   "sha256": "fd212245b0f1566efefc8729b7e896b0654c7e6861e2a9d330e04ea825cff335",
    "date": "2026-12-26",
-   "places": 5012,
-   "uk": 3116,
-   "ru": 4641,
-   "en": 446,
-   "pictures": 3316
+   "places": 5156,
+   "uk": 3248,
+   "ru": 4660,
+   "en": 463,
+   "pictures": 3379
   },
   {
    "code": "UA-46",
@@ -341,14 +341,14 @@
     "zh": "利沃夫州"
    },
    "file": "UA-46.mlw",
-   "bytes": 1578535,
-   "sha256": "97b2e3ebb580a469c45776697644ac86416da27346d1c551f47f1fb570009f4b",
+   "bytes": 1773257,
+   "sha256": "fd8d7e5caba5e089d8c19e63cdaed655650f245f37f8a21f3cb1a28cc438df41",
    "date": "2026-12-26",
-   "places": 4402,
-   "uk": 4353,
-   "ru": 2765,
-   "en": 893,
-   "pictures": 2593
+   "places": 5376,
+   "uk": 5325,
+   "ru": 2797,
+   "en": 914,
+   "pictures": 2930
   },
   {
    "code": "UA-48",
@@ -364,14 +364,14 @@
     "zh": "尼古拉耶夫州"
    },
    "file": "UA-48.mlw",
-   "bytes": 400945,
-   "sha256": "4745bfaaf05deb1e280e5f2216d2f468cbeac750a27fd2cc17ea3ca18f2acfd7",
+   "bytes": 453606,
+   "sha256": "b044da00013f4e1ce9685e9717d5b64429f91c28fc7bdc551a13afbfb6a00a2f",
    "date": "2026-12-26",
-   "places": 1359,
-   "uk": 1346,
-   "ru": 1138,
-   "en": 161,
-   "pictures": 468
+   "places": 1549,
+   "uk": 1535,
+   "ru": 1161,
+   "en": 167,
+   "pictures": 516
   },
   {
    "code": "UA-51",
@@ -387,14 +387,14 @@
     "zh": "敖德萨州"
    },
    "file": "UA-51.mlw",
-   "bytes": 1006776,
-   "sha256": "c89e8915823994bc15a9d7c1d6c21f423ab4580ddc7c68336956f5006077cce9",
+   "bytes": 1070674,
+   "sha256": "2c1fa80af403d87b5bc1d66c29f23c674ff33bf6b7cfec0043b2f57eb77268f7",
    "date": "2026-12-26",
-   "places": 2487,
-   "uk": 2396,
-   "ru": 2000,
-   "en": 481,
-   "pictures": 1504
+   "places": 2725,
+   "uk": 2632,
+   "ru": 2007,
+   "en": 489,
+   "pictures": 1602
   },
   {
    "code": "UA-53",
@@ -410,14 +410,14 @@
     "zh": "波尔塔瓦州"
    },
    "file": "UA-53.mlw",
-   "bytes": 818338,
-   "sha256": "59967d3f4c6d779acbfaa21820662015a3d1987433922d3a3e6159f3fdfb468c",
+   "bytes": 890830,
+   "sha256": "6ef5152a2675d082ecbe19893fa7285eacad003982e473e5e59094393d481a74",
    "date": "2026-12-26",
-   "places": 3447,
-   "uk": 3393,
-   "ru": 2735,
-   "en": 164,
-   "pictures": 1120
+   "places": 3768,
+   "uk": 3714,
+   "ru": 2739,
+   "en": 175,
+   "pictures": 1247
   },
   {
    "code": "UA-56",
@@ -433,14 +433,14 @@
     "zh": "罗夫诺州"
    },
    "file": "UA-56.mlw",
-   "bytes": 504298,
-   "sha256": "924efa7b0c9d5b7c6fadba9a7148ed5f066f11ac3231142f67ee43618b589c8f",
+   "bytes": 555149,
+   "sha256": "f3a3a4b3c1dabe755c342ae30fbcf06b35a27dc64a2c284794dfeea9959367b5",
    "date": "2026-12-26",
-   "places": 1677,
-   "uk": 1653,
-   "ru": 1201,
-   "en": 151,
-   "pictures": 750
+   "places": 1955,
+   "uk": 1930,
+   "ru": 1205,
+   "en": 153,
+   "pictures": 838
   },
   {
    "code": "UA-59",
@@ -456,14 +456,14 @@
     "zh": "苏梅州"
    },
    "file": "UA-59.mlw",
-   "bytes": 655481,
-   "sha256": "83bcfb68fc7b96cd27a625ac15f19a72fac7350587cfdc8e005e5ea8e9e4bde9",
+   "bytes": 715364,
+   "sha256": "01e6e3370ba8733996fcd3a9ae97b938363c6c66a2c526833dde848d0c19b564",
    "date": "2026-12-26",
-   "places": 2783,
-   "uk": 2773,
-   "ru": 2234,
-   "en": 229,
-   "pictures": 946
+   "places": 3133,
+   "uk": 3123,
+   "ru": 2238,
+   "en": 231,
+   "pictures": 1025
   },
   {
    "code": "UA-61",
@@ -479,14 +479,14 @@
     "zh": "捷尔诺波尔州"
    },
    "file": "UA-61.mlw",
-   "bytes": 982123,
-   "sha256": "473eb85bafe814322c6fd2ed547d8af43764dbbdd3b35d823f2f57f5fbc8bd7b",
+   "bytes": 1066328,
+   "sha256": "ba9b8af3e6e95d4adadeafe6ad0604e58aa595f4984a8ad1cd925bca4c71ba0a",
    "date": "2026-12-26",
-   "places": 3218,
-   "uk": 3191,
-   "ru": 1679,
-   "en": 1332,
-   "pictures": 2191
+   "places": 3618,
+   "uk": 3591,
+   "ru": 1683,
+   "en": 1347,
+   "pictures": 2350
   },
   {
    "code": "UA-63",
@@ -502,14 +502,14 @@
     "zh": "哈尔科夫州"
    },
    "file": "UA-63.mlw",
-   "bytes": 1177436,
-   "sha256": "933fc84db87c48040e605cf117aaf6bc8b9267ed793debe916ee3239d519f539",
+   "bytes": 1305442,
+   "sha256": "6c6b924c282b03cc2cea9de37ab2a94dfa3534acdbf4a9ead173b99adeb2ae02",
    "date": "2026-12-26",
-   "places": 3682,
-   "uk": 3554,
-   "ru": 3182,
-   "en": 432,
-   "pictures": 1124
+   "places": 4298,
+   "uk": 4170,
+   "ru": 3190,
+   "en": 453,
+   "pictures": 1327
   },
   {
    "code": "UA-65",
@@ -525,14 +525,14 @@
     "zh": "赫尔松州"
    },
    "file": "UA-65.mlw",
-   "bytes": 473378,
-   "sha256": "d8335a17ba4fc013b02dde10b97acff36e9a8659e815f227ff06df3533ec6e38",
+   "bytes": 514303,
+   "sha256": "b0dcdab05db2c6ffe30b9b7c2122291a87d63ae2d242a38cb7556e9ba354fa9e",
    "date": "2026-12-26",
-   "places": 1450,
-   "uk": 1407,
-   "ru": 1278,
-   "en": 240,
-   "pictures": 458
+   "places": 1600,
+   "uk": 1556,
+   "ru": 1287,
+   "en": 243,
+   "pictures": 524
   },
   {
    "code": "UA-68",
@@ -548,14 +548,14 @@
     "zh": "赫梅利尼茨基州"
    },
    "file": "UA-68.mlw",
-   "bytes": 648637,
-   "sha256": "7f99f2e3acd23e2ce1ad23f88e351d1d62c0241a3887170aaa4fefa32853d081",
+   "bytes": 699021,
+   "sha256": "ce743d9b4d80d82a02ba54cc124eebc679041a260b777dee3563e2afd3013b64",
    "date": "2026-12-26",
-   "places": 2334,
-   "uk": 2320,
-   "ru": 1702,
-   "en": 152,
-   "pictures": 1720
+   "places": 2569,
+   "uk": 2554,
+   "ru": 1704,
+   "en": 155,
+   "pictures": 1827
   },
   {
    "code": "UA-71",
@@ -571,14 +571,14 @@
     "zh": "切尔卡瑟州"
    },
    "file": "UA-71.mlw",
-   "bytes": 469353,
-   "sha256": "58b4a4ab4e0dc52c614f22d8e037c1a0e88df798fe2f9f3a0787cbfa4c7217f3",
+   "bytes": 550582,
+   "sha256": "b06772132796ebf2e4e023ee43aff7787d85f3b6d7ae7a5a3de24c8feaf722b2",
    "date": "2026-12-26",
-   "places": 1623,
-   "uk": 1592,
-   "ru": 1102,
-   "en": 166,
-   "pictures": 858
+   "places": 1973,
+   "uk": 1942,
+   "ru": 1108,
+   "en": 176,
+   "pictures": 973
   },
   {
    "code": "UA-74",
@@ -594,14 +594,14 @@
     "zh": "切尔尼戈夫州"
    },
    "file": "UA-74.mlw",
-   "bytes": 999471,
-   "sha256": "b357970bd4e3601837f483bd28336b7202bbe46f56fab422429fea4c28ed03bf",
+   "bytes": 1043533,
+   "sha256": "bfd2eaa64f4695ef8dabdf6c15abe29201638c16956ab22c1a0e2702f2da019e",
    "date": "2026-12-26",
-   "places": 3536,
-   "uk": 3079,
-   "ru": 3036,
-   "en": 260,
-   "pictures": 1358
+   "places": 3722,
+   "uk": 3265,
+   "ru": 3041,
+   "en": 284,
+   "pictures": 1406
   },
   {
    "code": "UA-77",
@@ -617,14 +617,14 @@
     "zh": "切尔诺夫策州"
    },
    "file": "UA-77.mlw",
-   "bytes": 334261,
-   "sha256": "e1a5c1150c8882f006c00732adf1eb9e1e133050a916e8d30f68411e5268b3b1",
+   "bytes": 359936,
+   "sha256": "6c050e319677b9fbc8121b571ad7229b35ec0eb0f0f604bf62a72e06385612ba",
    "date": "2026-12-26",
-   "places": 953,
-   "uk": 942,
-   "ru": 586,
-   "en": 266,
-   "pictures": 579
+   "places": 1125,
+   "uk": 1114,
+   "ru": 588,
+   "en": 268,
+   "pictures": 619
   }
  ]
 }
