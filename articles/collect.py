@@ -2,8 +2,9 @@
 
 What Wikipedia tells of the places of Ukraine, in Ukrainian, Russian and English: which articles have a place on the map is read from
 the dumps, their beginnings and pictures are asked of Wikipedia and Commons. An article that does not say where its subject is may be of
-a thing that another one puts on the map: in which languages a thing has articles, Wikidata tells. Into the folder: articles.jsonl,
-things.jsonl, others.jsonl (the articles with no place) and pictures.jsonl, a line for each asked about, and places.tsv, where each article is.
+a thing that another one puts on the map, or Wikidata does: rivers and stops, mostly. In which languages a thing has articles, Wikidata
+tells too. Into the folder: articles.jsonl, things.jsonl, others.jsonl (the articles with no place) and pictures.jsonl, a line for each
+asked about; placed.jsonl, the things Wikidata has in Ukraine; and places.tsv, where each article is, and each thing no article places.
 
 What is in the folder already is not asked for anew: first come those never asked about, then those asked about the longest ago, until the
 time is up. So a run that was cut short goes on in the next one, whatever the servers allow. Ends with 3 while something has never been
@@ -22,6 +23,17 @@ DUMP = 'https://dumps.wikimedia.org/{0}wiki/latest/{0}wiki-latest-geo_tags.sql.g
 WIKIPEDIA = 'https://{0}.wikipedia.org/w/api.php'
 COMMONS = 'https://commons.wikimedia.org/w/api.php'
 WIKIDATA = 'https://www.wikidata.org/w/api.php'
+SPARQL = 'https://query.wikidata.org/sparql'
+# Everything of Ukraine that has a place and an article in one Wikipedia: plain SPARQL, for whichever engine is behind the service.
+IN_UKRAINE = '''PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX schema: <http://schema.org/>
+SELECT ?item ?where ?title WHERE {{
+  ?item wdt:P17 wd:Q212 ; wdt:P625 ?where .
+  ?article schema:about ?item ; schema:isPartOf <https://{0}.wikipedia.org/> ; schema:name ?title .
+}}'''
+# Not a place: of village councils alone there are ten thousand, each told of in the article of its village as well.
+COUNCIL = re.compile(r'(^|\s)(рада|совет)( \(|$)', re.I)
 # So many articles with their beginnings one answer holds, and so many of anything else.
 ARTICLES, PICTURES, THINGS = 20, 50, 50
 # As wide as the app shows a picture on the whole screen: one of the widths Wikimedia's servers make for everyone.
@@ -59,7 +71,7 @@ class Server:
             fresh = c is None
             if fresh:
                 kind = http.client.HTTPSConnection if u.scheme == 'https' else http.client.HTTPConnection
-                c = self.open[u.netloc] = kind(u.netloc, timeout=60)
+                c = self.open[u.netloc] = kind(u.netloc, timeout=120)
             try:
                 headers = {'User-Agent': AGENT, 'Accept-Encoding': 'gzip'}
                 if body is not None: headers['Content-Type'] = 'application/x-www-form-urlencoded'
@@ -75,9 +87,12 @@ class Server:
                 if fresh or not again: return 0, {}, repr(e).encode()
 
     def ask(self, url, question, post=False):
-        q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'formatversion': 2, 'maxlag': 5, **question})
+        return self.answered(url, {'action': 'query', 'format': 'json', 'formatversion': 2, 'maxlag': 5, **question}, post)
+
+    def answered(self, url, question, post, tries=8):
+        q = urllib.parse.urlencode(question)
         wait = 15
-        for attempt in range(8):
+        for attempt in range(tries):
             self.sleep(self.next - time.time())
             code, headers, data = self.send(url, q.encode()) if post else self.send(url + '?' + q, None)
             self.next = time.time() + self.pause
@@ -179,6 +194,30 @@ def on_the_map(lang, regions, folder):
     return found
 
 
+def by_wikidata(server, regions, kept, today):
+    """The things Wikidata puts on the map of the regions: by their numbers, where each is. What the service does not answer stays as it was."""
+    found, titles, whole = {}, {}, True
+    for lang in LANGUAGES:
+        try:
+            all_ = server.answered(SPARQL, {'query': IN_UKRAINE.format(lang), 'format': 'json'}, True, tries=3)['results']['bindings']
+        except (Refused, Over) as e:
+            print(f'{lang}: what Wikidata has on the map is not told: {e!r}', flush=True)
+            whole = False
+            continue
+        for r in all_:
+            qid, at = r['item']['value'].rsplit('/', 1)[-1], re.fullmatch(r'Point\((\S+) (\S+)\)', r['where']['value'], re.I)
+            titles.setdefault(qid, set()).add(r['title']['value'])
+            code = at and area.of(regions, float(at[2]), float(at[1]))
+            # Of a river it may have both ends: here most of them run south.
+            if code: found[qid] = min(found.get(qid, (90.0,)), (float(at[2]), float(at[1]), code))
+        print(f'{lang}: {len(all_):,} places in Wikidata', flush=True)
+    here = {r.code for r in regions}
+    if whole: kept.all = {q: r for q, r in kept.all.items() if r['code'] not in here}
+    for q, (la, lo, code) in found.items():
+        if not any(map(COUNCIL.search, titles[q])): kept.all[q] = {'qid': q, 'on': today.isoformat(), 'la': la, 'lo': lo, 'code': code}
+    return {q: (r['la'], r['lo'], r['code']) for q, r in kept.all.items() if r['code'] in here}
+
+
 def plain(text):
     """What a picture's page says of its author, without the markup it says it in; as the app itself makes it (WikiApi.plain)."""
     one = re.sub(r'[\s\u00A0]+', ' ', html.unescape(re.sub(r'<[^>]*>', ' ', text)))
@@ -233,9 +272,10 @@ class Kept:
         part.replace(self.path)
 
 
-def told_of(places, articles, things):
-    """The articles that say of a thing on the map something, but not where it is: by their languages and titles, as Wikidata has them."""
-    had = {}
+def told_of(places, articles, things, placed=()):
+    """The articles that say of a thing on the map something, but not where it is: by their languages and titles, as Wikidata has them.
+    placed: what is on the map by Wikidata's own word."""
+    had = {q: set() for q in placed}
     for k in places:
         a = articles.get(k, {})
         if 'qid' in a: had.setdefault(a['qid'], set()).add(k[0])
@@ -258,7 +298,7 @@ def in_parts(all_, most):
 
 
 def main():
-    global DUMP, WIKIPEDIA, COMMONS, WIKIDATA
+    global DUMP, WIKIPEDIA, COMMONS, WIKIDATA, SPARQL
     p = argparse.ArgumentParser()
     p.add_argument('borders')
     p.add_argument('folder', type=pathlib.Path)
@@ -269,15 +309,19 @@ def main():
     p.add_argument('--show', action='store_true', help='print the first answer of each server')
     p.add_argument('--at', default='', help='another server instead of the real ones, to try the program')
     a = p.parse_args()
-    if a.at: DUMP, WIKIPEDIA, COMMONS, WIKIDATA = (a.at + way for way in ('/{0}.geo_tags.sql.gz', '/{0}/api.php', '/commons/api.php', '/wikidata/api.php'))
+    if a.at: DUMP, WIKIPEDIA, COMMONS, WIKIDATA, SPARQL = (a.at + way for way in ('/{0}.geo_tags.sql.gz', '/{0}/api.php', '/commons/api.php', '/wikidata/api.php', '/sparql'))
     a.folder.mkdir(parents=True, exist_ok=True)
     today = datetime.date.today()
     server = Server(a.pause, time.time() + a.minutes * 60, a.show)
     regions = [r for r in area.read(a.borders) if not a.only or r.code in a.only.split(',')]
 
     places = {(lang, page): at for lang in LANGUAGES for page, at in on_the_map(lang, regions, a.folder).items()}
+    known = Kept(a.folder / 'placed.jsonl', lambda r: r['qid'])
+    placed = by_wikidata(server, regions, known, today)
+    known.save()
     with open(a.folder / 'places.tsv', 'w', encoding='utf-8') as f:
         for (lang, page), (la, lo, code) in places.items(): f.write(f'{lang}\t{page}\t{la:.5f}\t{lo:.5f}\t{code}\n')
+        for q, (la, lo, code) in placed.items(): f.write(f'wikidata\t{q[1:]}\t{la:.5f}\t{lo:.5f}\t{code}\n')
 
     articles = Kept(a.folder / 'articles.jsonl', lambda r: (r['lang'], r['page']))
     things = Kept(a.folder / 'things.jsonl', lambda r: r['qid'])
@@ -365,8 +409,8 @@ def main():
         for kept in articles, things, others, pictures: kept.save()
 
     on_it = lambda: [r for r in (articles.all.get(k, {}) for k in places) if r]
-    qids = lambda: list(dict.fromkeys(r['qid'] for r in on_it() if 'qid' in r))
-    besides = lambda: told_of(places, articles.all, things.all)
+    qids = lambda: list(dict.fromkeys([r['qid'] for r in on_it() if 'qid' in r] + list(placed)))
+    besides = lambda: told_of(places, articles.all, things.all, placed)
     shown = lambda: list(dict.fromkeys(r['image'] for r in on_it() + [others.all.get(k, {}) for k in besides()] if 'image' in r))
     in_time = True
     try:

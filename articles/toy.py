@@ -20,9 +20,12 @@ NAMES = {'UA-97': 'Велика область', 'UA-98': 'Столиця', 'UA-
 
 PAGES, PICTURES, AT = {UK: {}, RU: {}, EN: {}}, {}, {UK: [], RU: [], EN: []}
 # And what Wikidata knows of besides: the articles of a thing in other languages.
-BESIDES = {'Q9001': {'de': 'Mistetschko', 'ja': 'ミステーチコ', 'zh': '小镇', 'pl': 'Misteczko'}, 'Q9012': {'de': 'Fischerinsel', 'fr': "L'Île aux pêcheurs"}, 'Q9008': {'ru': 'Вишнёвое'}}
+BESIDES = {'Q9001': {'de': 'Mistetschko', 'ja': 'ミステーチコ', 'zh': '小镇', 'pl': 'Misteczko'}, 'Q9012': {'de': 'Fischerinsel', 'fr': "L'Île aux pêcheurs"}, 'Q9008': {'ru': 'Вишнёвое'},
+           'Q9103': {'de': 'Tycha (Synja)'}, 'Q9020': {'uk': 'Стара назва'}}
 # A title that leads to the article of something else.
-REDIRECTS = {'Вишнёвое': 'Вишнёвый район'}
+REDIRECTS = {'Вишнёвое': 'Вишнёвый район', 'Стара назва': 'Тиха (притока Синьої)'}
+# Where Wikidata says a thing is.
+PLACED = [('Q9001', 'Point(35.05 48.45)'), ('Q9005', 'Point(34.1 48.9)'), ('Q9013', 'Point(35.01 48.3)'), ('Q9014', 'Point(35 47.9)')]
 
 
 def page(lang, title, la, lo, qid, text, about=None, names=(), image=None, label=None, **more):
@@ -72,6 +75,15 @@ def toy():
     page(UK, 'Столиця', 48.75, 35.70, 'Q9011', 'Столиця — місто.', 'місто', image='Renamed.jpg')
     picture('New name.jpg', 1280, 960, 'X', 'CC BY 4.0')
     page(UK, 'Рибальський острів', 47.999, 35.00, 'Q9012', 'Острів.')
+    # No article of the river says where it is, Wikidata does, of both its ends.
+    page(UK, 'Тиха (притока Синьої)', None, None, 'Q9103', 'Ти́ха — річка в Україні, ліва притока Синьої.', 'річка в Тестовій області', image='Річка.jpg')
+    page(RU, 'Тихая (приток Синей)', None, None, 'Q9103', 'Тихая — река на Украине.')
+    picture('Річка.jpg', 1600, 1200, 'Рибалка', 'CC BY-SA 4.0')
+    PLACED.extend([('Q9103', 'Point(35.02 48.49)'), ('Q9103', 'Point(35.025 48.415)')])
+    # Of those Wikidata places these are left out: a council, a place on another planet, an article that is of something else by now.
+    page(UK, 'Містечківська міська рада (Тестова область)', None, None, 'Q9018', 'Рада — орган місцевого самоврядування.')
+    page(EN, 'Sea of Mistechko', None, None, 'Q9019', 'A sea.')
+    PLACED.extend([('Q9018', 'Point(35.05 48.45)'), ('Q9019', '<http://www.wikidata.org/entity/Q405> Point(35.05 48.45)'), ('Q9020', 'Point(35.2 48.2)')])
     # What is left out: a list of namesakes, nothing before the first chapter, deleted since, elsewhere on the earth, on another planet, one of many in its article.
     page(UK, 'Замок (значення)', 48.30, 35.00, None, 'Замок — багатозначний термін.', disambiguation=True)
     page(UK, 'Порожнє', 48.30, 35.01, 'Q9013', '')
@@ -104,6 +116,8 @@ def same():
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     asked, times = 0, 0
+    # The service that says where Wikidata has things.
+    down = False
     log = []
 
     def log_message(self, *a): pass
@@ -129,13 +143,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if Handler.asked == 3: return self.give(429, b'Too many requests', Retry_After='1')
         if Handler.asked == 5: return self.give(200, b'{"error":{"code":"maxlag","info":"Waiting"}}', Retry_After='1')
         if Handler.asked == 7: return self.give(503, b'<html>', Retry_After='1')
-        if where == '/commons/api.php': a = self.pictures(q)
+        if where == '/sparql':
+            if Handler.down: return self.give(500, b'java.util.concurrent.TimeoutException', Retry_After='0')
+            a = self.placed(q['query'])
+        elif where == '/commons/api.php': a = self.pictures(q)
         elif where == '/wikidata/api.php': a = self.things(q)
         else: a = self.articles(where[1:3], q)
         if a is None: return self.give(400, b'<html>no</html>')
         data = json.dumps(a, ensure_ascii=False).encode()
         if 'gzip' in self.headers.get('Accept-Encoding', ''): self.give(200, gzip.compress(data), Content_Encoding='gzip', Content_Type='application/json')
         else: self.give(200, data, Content_Type='application/json')
+
+    def placed(self, query):
+        lang, out = query.split('.wikipedia.org')[0][-2:], []
+        titles = {p['qid']: p['title'] for p in PAGES[lang].values()} | {qid: links[lang] for qid, links in BESIDES.items() if lang in links}
+        for qid, at in PLACED:
+            if qid in titles: out.append({'item': {'type': 'uri', 'value': f'http://www.wikidata.org/entity/{qid}'}, 'title': {'xml:lang': lang, 'type': 'literal', 'value': titles[qid]},
+                                          'where': {'datatype': 'http://www.opengis.net/ont/geosparql#wktLiteral', 'type': 'literal', 'value': at}})
+        return {'head': {'vars': ['item', 'where', 'title']}, 'results': {'bindings': out}}
 
     def things(self, q):
         asked = q['ids'].split('|')
@@ -257,13 +282,15 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     run = lambda name, *a, code=0: subprocess.run([sys.executable, HERE / name, folder / 'borders.tsv', *a], check=code == 0).returncode == code or sys.exit(f'{name} did not end with {code}')
     at = ['--at', f'http://127.0.0.1:{server.server_port}', '--pause', '0']
-    # First with too little time, then to the end; and once more, when there is nothing left to ask: pictures not there and pages gone are not asked about again.
+    # First with too little time, then to the end; and once more, when there is nothing left to ask: pictures not there and pages gone are not asked about again,
+    # and what Wikidata places stays though it does not answer.
     run('collect.py', folder / 'collected', *at, '--minutes', '.03', code=3)
     some = Handler.asked
     run('pack.py', folder / 'collected', folder / 'none', code=1)
     # The one it cannot tell of is never told of: that is not to stop all the others for ever.
     run('collect.py', folder / 'collected', *at, '--minutes', '5')
     every = Handler.asked
+    Handler.down = True
     run('collect.py', folder / 'collected', *at, '--minutes', '5')
     print(f'questions: {some} before the time was up, {every} in all, then {Handler.asked - every}')
     run('pack.py', folder / 'collected', folder / 'out', '--names', folder / 'regions.tsv')

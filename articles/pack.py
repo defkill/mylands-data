@@ -206,31 +206,37 @@ def collected(folder):
     known = read('things.jsonl', lambda r: r['qid'])
     others = read('others.jsonl', lambda r: (r['lang'], r['asked']))
     pictures = read('pictures.jsonl', lambda r: r['file'])
-    things, on_it, left = {}, [], 0
+    things, on_it, by_wikidata, left = {}, [], {}, 0
     for line in open(folder / 'places.tsv', encoding='utf-8'):
         lang, page, la, lo, code = line.rstrip('\n').split('\t')
+        at = float(la), float(lo)
+        if lang == 'wikidata':
+            by_wikidata[f'Q{page}'] = at, code
+            continue
         on_it.append((lang, int(page)))
         a = articles.get((lang, int(page)))
         if a is None: left += 1
-        elif 'text' in a: things.setdefault(a.get('qid') or (lang, page), {}).setdefault(lang, (a, (float(la), float(lo)), code))
-    left += sum(k not in others for k in told_of(on_it, articles, known))
+        elif 'text' in a: things.setdefault(a.get('qid') or (lang, page), {}).setdefault(lang, (a, at, code))
+    left += sum(k not in others for k in told_of(on_it, articles, known, by_wikidata))
     regions = collections.defaultdict(list)
-    for qid, told in things.items():
+    for qid, told in {**dict.fromkeys(by_wikidata, {}), **things}.items():
         links = {}
         if isinstance(qid, str):
             left += qid not in known
             links = known.get(qid, {}).get('links', {})
-        placed = [told[lang] for lang in LANGUAGES if lang in told]
-        at = middle([t[1] for t in placed])
+        # Where it is, its articles say, and only when none does, Wikidata.
+        placed = [told[lang][1:] for lang in LANGUAGES if lang in told] or [by_wikidata[qid]]
+        at = middle([p[0] for p in placed])
         words = []
         for lang in LANGUAGES:
             a = told[lang][0] if lang in told else others.get((lang, links.get(lang)), {})
             # What an article with no place leads to may be of another thing: of the district, where the village has only a line in it.
             if 'text' in a and (lang in told or a.get('qid') == qid): words.append((lang, a))
+        if not words: continue
         images = [a['image'] for _, a in words if 'image' in a]
         left += sum(i not in pictures for i in images[:1])
         shown = next(((i, pictures[i]) for i in images if 'url' in pictures.get(i, {})), None)
-        regions[next(t[2] for t in placed if t[1] == at)].append({
+        regions[next(code for where, code in placed if where == at)].append({
             'at': at, 'qid': int(qid[1:]) if isinstance(qid, str) else None, 'told': words,
             'titles': [(lang, links[lang]) for lang in SPOKEN if lang not in LANGUAGES and lang in links], 'picture': shown})
     return regions, left
