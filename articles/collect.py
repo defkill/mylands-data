@@ -1,8 +1,9 @@
 """collect.py <borders.tsv> <folder> [--minutes 300] [--pause 0.5] [--only UA-07,UA-46] [--fresh 20] [--show]
 
 What Wikipedia tells of the places of Ukraine, in Ukrainian, Russian and English: which articles have a place on the map is read from
-the dumps, their beginnings and pictures are asked of Wikipedia and Commons. Into the folder: articles.jsonl and pictures.jsonl, a line
-for each asked about, and places.tsv, where each article is.
+the dumps, their beginnings and pictures are asked of Wikipedia and Commons. An article that does not say where its subject is may be of
+a thing that another one puts on the map: in which languages a thing has articles, Wikidata tells. Into the folder: articles.jsonl,
+things.jsonl, others.jsonl (the articles with no place) and pictures.jsonl, a line for each asked about, and places.tsv, where each article is.
 
 What is in the folder already is not asked for anew: first come those never asked about, then those asked about the longest ago, until the
 time is up. So a run that was cut short goes on in the next one, whatever the servers allow. Ends with 3 while something has never been
@@ -13,13 +14,16 @@ import argparse, datetime, gzip, html, http.client, json, pathlib, re, sys, time
 import area
 
 LANGUAGES = ['uk', 'ru', 'en']
+# The app speaks these too: of an article in one of them only its title is kept, for the app to ask for that one and no other.
+SPOKEN = LANGUAGES + ['de', 'es', 'fr', 'hi', 'ja', 'zh']
 # Who asks, and where to find who that is: https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy
 AGENT = 'mylands-data/1.0 (https://github.com/defkill/mylands-data) python-http.client'
 DUMP = 'https://dumps.wikimedia.org/{0}wiki/latest/{0}wiki-latest-geo_tags.sql.gz'
 WIKIPEDIA = 'https://{0}.wikipedia.org/w/api.php'
 COMMONS = 'https://commons.wikimedia.org/w/api.php'
+WIKIDATA = 'https://www.wikidata.org/w/api.php'
 # So many articles with their beginnings one answer holds, and so many of anything else.
-ARTICLES, PICTURES = 20, 50
+ARTICLES, PICTURES, THINGS = 20, 50, 50
 # As wide as the app shows a picture on the whole screen: one of the widths Wikimedia's servers make for everyone.
 WIDE = 1280
 SHOWN = {'image/jpeg', 'image/png', 'image/webp', 'image/gif'}
@@ -229,6 +233,19 @@ class Kept:
         part.replace(self.path)
 
 
+def told_of(places, articles, things):
+    """The articles that say of a thing on the map something, but not where it is: by their languages and titles, as Wikidata has them."""
+    had = {}
+    for k in places:
+        a = articles.get(k, {})
+        if 'qid' in a: had.setdefault(a['qid'], set()).add(k[0])
+    found = {}
+    for q, langs in had.items():
+        for lang, title in things.get(q, {}).get('links', {}).items():
+            if lang in LANGUAGES and lang not in langs: found[lang, title] = q
+    return list(found)
+
+
 def due(kept, wanted, fresh, today):
     """Those never asked about first, then those asked about the longest ago; those asked about in the last [fresh] days are left alone."""
     since = (today - datetime.timedelta(days=fresh)).isoformat()
@@ -241,7 +258,7 @@ def in_parts(all_, most):
 
 
 def main():
-    global DUMP, WIKIPEDIA, COMMONS
+    global DUMP, WIKIPEDIA, COMMONS, WIKIDATA
     p = argparse.ArgumentParser()
     p.add_argument('borders')
     p.add_argument('folder', type=pathlib.Path)
@@ -252,7 +269,7 @@ def main():
     p.add_argument('--show', action='store_true', help='print the first answer of each server')
     p.add_argument('--at', default='', help='another server instead of the real ones, to try the program')
     a = p.parse_args()
-    if a.at: DUMP, WIKIPEDIA, COMMONS = a.at + '/{0}.geo_tags.sql.gz', a.at + '/{0}/api.php', a.at + '/commons/api.php'
+    if a.at: DUMP, WIKIPEDIA, COMMONS, WIKIDATA = (a.at + way for way in ('/{0}.geo_tags.sql.gz', '/{0}/api.php', '/commons/api.php', '/wikidata/api.php'))
     a.folder.mkdir(parents=True, exist_ok=True)
     today = datetime.date.today()
     server = Server(a.pause, time.time() + a.minutes * 60, a.show)
@@ -263,15 +280,17 @@ def main():
         for (lang, page), (la, lo, code) in places.items(): f.write(f'{lang}\t{page}\t{la:.5f}\t{lo:.5f}\t{code}\n')
 
     articles = Kept(a.folder / 'articles.jsonl', lambda r: (r['lang'], r['page']))
+    things = Kept(a.folder / 'things.jsonl', lambda r: r['qid'])
+    others = Kept(a.folder / 'others.jsonl', lambda r: (r['lang'], r['asked']))
     pictures = Kept(a.folder / 'pictures.jsonl', lambda r: r['file'])
+    beginnings = {'prop': 'extracts|pageimages|pageprops|description|pageterms', 'exintro': 1, 'explaintext': 1, 'exlimit': ARTICLES,
+                  'piprop': 'name', 'pilimit': ARTICLES, 'ppprop': 'disambiguation|wikibase_item', 'wbptterms': 'alias|label'}
 
     def ask_articles(all_):
         parts = [(lang, some) for lang in LANGUAGES for some in in_parts([page for l, page in all_ if l == lang], ARTICLES)]
         for n, (lang, some) in enumerate(parts):
             try:
-                pages, _ = server.pages(WIKIPEDIA.format(lang), {
-                    'prop': 'extracts|pageimages|pageprops|description|pageterms', 'exintro': 1, 'explaintext': 1, 'exlimit': ARTICLES,
-                    'piprop': 'name', 'pilimit': ARTICLES, 'ppprop': 'disambiguation|wikibase_item', 'wbptterms': 'alias|label', 'pageids': '|'.join(map(str, some))})
+                pages, _ = server.pages(WIKIPEDIA.format(lang), {**beginnings, 'pageids': '|'.join(map(str, some))})
             except Refused as e:
                 print(f'  {lang}: {len(some)} articles not told of: {e}', flush=True)
                 # One of them may be what the server stumbles over: by halves, down to that one.
@@ -283,6 +302,41 @@ def main():
                 # An article that is there, but this time without a word of it: as it was before.
                 articles.put({'lang': lang, 'page': page, 'on': today.isoformat(), **article(p)}, None if p.get('missing') or p.get('extract') else 'text')
             if n % 100 == 99: told(f'{lang}, {n + 1} questions about articles of {len(parts)}')
+
+    def ask_things(all_):
+        parts = in_parts(all_, THINGS)
+        for n, some in enumerate(parts):
+            try:
+                # Its lag counts the search engine behind it too, which has nothing to do with this.
+                found = server.ask(WIKIDATA, {'action': 'wbgetentities', 'props': 'sitelinks', 'sitefilter': '|'.join(f'{l}wiki' for l in SPOKEN),
+                                              'ids': '|'.join(some), 'maxlag': 60}, post=True)['entities']
+            except Refused as e:
+                print(f'  {len(some)} things not told of: {e}', flush=True)
+                if len(some) > 1: parts += [some[:len(some) // 2], some[len(some) // 2:]]
+                else: things.put({'qid': some[0], 'on': today.isoformat()}, 'links')
+                continue
+            for q in some:
+                links = found.get(q, {}).get('sitelinks') or {}
+                things.put({'qid': q, 'on': today.isoformat(), 'links': {l: links[f'{l}wiki']['title'] for l in SPOKEN if f'{l}wiki' in links}})
+            if n % 100 == 99: told(f'{n + 1} questions about things of {len(parts)}')
+
+    def ask_others(all_):
+        parts = [(lang, some) for lang in LANGUAGES for some in in_parts([title for l, title in all_ if l == lang], ARTICLES)]
+        for n, (lang, some) in enumerate(parts):
+            try:
+                pages, names = server.pages(WIKIPEDIA.format(lang), {**beginnings, 'redirects': 1, 'titles': '|'.join(some)}, post=True)
+            except Refused as e:
+                print(f'  {lang}: {len(some)} articles not told of: {e}', flush=True)
+                if len(some) > 1: parts += [(lang, some[:len(some) // 2]), (lang, some[len(some) // 2:])]
+                else: others.put({'lang': lang, 'asked': some[0], 'on': today.isoformat()}, 'text')
+                continue
+            by_title = {p['title']: p for p in pages.values()}
+            for asked in some:
+                title = asked
+                for _ in range(3): title = names.get(title, title)
+                p = by_title.get(title, {'missing': True})
+                others.put({'lang': lang, 'asked': asked, 'on': today.isoformat(), **article(p)}, None if p.get('missing') or p.get('extract') else 'text')
+            if n % 100 == 99: told(f'{lang}, {n + 1} questions about articles with no place of {len(parts)}')
 
     def ask_pictures(all_):
         parts = in_parts(all_, PICTURES)
@@ -308,26 +362,31 @@ def main():
     def told(what):
         minutes = (time.time() - began) / 60
         print(f'{what}; {minutes:.0f} min, {server.asked / max(minutes, .01):.0f} questions a minute, waited {server.waits} times, {server.waited:.0f} s', flush=True)
-        articles.save()
-        pictures.save()
+        for kept in articles, things, others, pictures: kept.save()
 
-    shown = lambda: list(dict.fromkeys(r['image'] for k, r in articles.all.items() if k in places and 'image' in r))
+    on_it = lambda: [r for r in (articles.all.get(k, {}) for k in places) if r]
+    qids = lambda: list(dict.fromkeys(r['qid'] for r in on_it() if 'qid' in r))
+    besides = lambda: told_of(places, articles.all, things.all)
+    shown = lambda: list(dict.fromkeys(r['image'] for r in on_it() + [others.all.get(k, {}) for k in besides()] if 'image' in r))
     in_time = True
     try:
         new, old = due(articles, places, a.fresh, today)
         print(f'articles: {len(new):,} new, {len(old):,} asked about before', flush=True)
+        # What nobody was asked about yet, all of it, before anything is asked about anew.
         ask_articles(new)
-        new, _ = due(pictures, shown(), a.fresh, today)
-        print(f'pictures: {len(new):,} new', flush=True)
-        ask_pictures(new)
+        for what, kept, wanted, ask in ('things', things, qids, ask_things), ('articles with no place', others, besides, ask_others), ('pictures', pictures, shown, ask_pictures):
+            new, _ = due(kept, wanted(), a.fresh, today)
+            print(f'{what}: {len(new):,} new', flush=True)
+            ask(new)
         ask_articles(old)
-        new, old = due(pictures, shown(), a.fresh, today)
-        ask_pictures(new + old)
+        for kept, wanted, ask in (things, qids, ask_things), (others, besides, ask_others), (pictures, shown, ask_pictures):
+            new, old = due(kept, wanted(), a.fresh, today)
+            ask(new + old)
     except Over:
         in_time = False
         print('the time is up', flush=True)
     told('all of it' if in_time else 'as far as it went')
-    left = sum(k not in articles.all for k in places) + sum(f not in pictures.all for f in shown())
+    left = sum(k not in articles.all for k in places) + sum(k not in kept.all for kept, wanted in ((things, qids), (others, besides), (pictures, shown)) for k in wanted())
     print(f'never asked about: {left:,}')
     sys.exit(3 if left else 0)
 

@@ -19,12 +19,16 @@ NAMES = {'UA-97': 'Велика область', 'UA-98': 'Столиця', 'UA-
 # --- what Wikipedia has: by language, the number of the page → its fields
 
 PAGES, PICTURES, AT = {UK: {}, RU: {}, EN: {}}, {}, {UK: [], RU: [], EN: []}
+# And what Wikidata knows of besides: the articles of a thing in other languages.
+BESIDES = {'Q9001': {'de': 'Mistetschko', 'ja': 'ミステーチコ', 'zh': '小镇', 'pl': 'Misteczko'}, 'Q9012': {'de': 'Fischerinsel', 'fr': "L'Île aux pêcheurs"}, 'Q9008': {'ru': 'Вишнёвое'}}
+# A title that leads to the article of something else.
+REDIRECTS = {'Вишнёвое': 'Вишнёвый район'}
 
 
 def page(lang, title, la, lo, qid, text, about=None, names=(), image=None, label=None, **more):
     n = 100 + len(PAGES[lang])
     PAGES[lang][n] = {'ns': 0, 'title': title, 'extract': text, 'qid': qid, 'description': about, 'alias': list(names), 'label': label or title.split(' (')[0], 'pageimage': image, **more}
-    AT[lang].append((n, 'earth', 1, la, lo))
+    if la is not None: AT[lang].append((n, 'earth', 1, la, lo))
 
 
 def picture(name, width=4000, height=3000, author='', licence='CC BY-SA 4.0', mime='image/jpeg', **more):
@@ -42,7 +46,13 @@ def toy():
     page(UK, 'Замок', 48.4510, 35.0490, 'Q9002', 'За́мок — пам’ятка архітектури.', 'замок у Містечку', image="Castle (view) & moat's \"wall\".jpg")
     page(EN, 'Mistechko Castle', 48.4510, 35.0490, 'Q9002', 'Mistechko Castle is a castle.', 'castle', ['The Castle'])
     picture("Castle (view) & moat's \"wall\".jpg", 1000, 800, 'Unknown author' + ' and others' * 20, 'CC BY 3.0')
+    # Told of in Russian too, where it is not said where it is; of the monument in English there is a page, and nothing in it.
+    page(RU, 'Замок (Местечко)', None, None, 'Q9002', 'Замок — памятник архитектуры.', 'замок в Местечке', image='Замок из далека.jpg')
+    page(EN, 'Monument (Mistechko)', None, None, 'Q9005', '')
+    # Its picture is not one of Commons; the Russian article, of no place, has one.
     page(UK, 'Замок (станція метро)', 48.4511, 35.0491, 'Q9003', '«Замок» — станція метро.', 'станція метро', image='Not on Commons.jpg')
+    page(RU, 'Замок (станция метро)', None, None, 'Q9003', '«Замок» — станция метро.', image='Станция.jpg')
+    picture('Станция.jpg', author='Я', licence='CC BY-SA 4.0')
     page(UK, 'Музей міста', 48.4550, 35.0550, None, 'Музе́й мі́ста — музей.')
     page(RU, 'Памятник', 48.4550, 35.0551, 'Q9005', 'Памятник стоит в городе.\nВторая строка.', names=['Монумент'], image='Памятник.tif')
     picture('Памятник.tif', 5000, 5000, '', '', 'image/tiff')
@@ -55,6 +65,7 @@ def toy():
     # Two of one name; two titles of one number (crc32); a city that is a region by itself; one just past the border, one between two outlines.
     page(UK, 'Вишневе (Західний район)', 48.10, 34.20, 'Q9007', 'Вишне́ве — село.', 'село')
     page(UK, 'Вишневе (Східний район)', 48.10, 35.80, 'Q9008', 'Вишне́ве — село.', 'село')
+    page(RU, 'Вишнёвый район', None, None, 'Q9100', 'Вишнёвый район — район.')
     one, other = same()
     page(UK, one, 48.20, 34.30, 'Q9009', 'Перша.')
     page(UK, other, 48.21, 34.31, 'Q9010', 'Друга.')
@@ -119,14 +130,30 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if Handler.asked == 5: return self.give(200, b'{"error":{"code":"maxlag","info":"Waiting"}}', Retry_After='1')
         if Handler.asked == 7: return self.give(503, b'<html>', Retry_After='1')
         if where == '/commons/api.php': a = self.pictures(q)
+        elif where == '/wikidata/api.php': a = self.things(q)
         else: a = self.articles(where[1:3], q)
         if a is None: return self.give(400, b'<html>no</html>')
         data = json.dumps(a, ensure_ascii=False).encode()
         if 'gzip' in self.headers.get('Accept-Encoding', ''): self.give(200, gzip.compress(data), Content_Encoding='gzip', Content_Type='application/json')
         else: self.give(200, data, Content_Type='application/json')
 
+    def things(self, q):
+        asked = q['ids'].split('|')
+        assert q['action'] == 'wbgetentities' and len(asked) <= 50 and len(set(asked)) == len(asked)
+        sites, out = q['sitefilter'].split('|'), {}
+        for qid in asked:
+            links = {lang: p['title'] for lang in PAGES for p in PAGES[lang].values() if p['qid'] == qid} | BESIDES.get(qid, {})
+            links = {f'{lang}wiki': {'site': f'{lang}wiki', 'title': title, 'badges': []} for lang, title in links.items() if f'{lang}wiki' in sites}
+            out[qid] = {'type': 'item', 'id': qid, 'sitelinks': links}
+        return {'entities': out, 'success': 1}
+
     def articles(self, lang, q):
-        asked = [int(p) for p in q['pageids'].split('|')]
+        moved = []
+        if 'titles' in q:
+            numbers, titles = {p['title']: n for n, p in PAGES[lang].items()}, q['titles'].split('|')
+            moved = [{'from': t, 'to': REDIRECTS[t]} for t in titles if t in REDIRECTS]
+            asked = [numbers[REDIRECTS.get(t, t)] for t in titles]
+        else: asked = [int(p) for p in q['pageids'].split('|')]
         assert len(asked) <= 20, 'more than it tells of at once'
         out, more = [], None
         for i, n in enumerate(asked):
@@ -149,7 +176,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if p['description']: o |= {'description': p['description'], 'descriptionsource': 'central'}
                 o['terms'] = {'label': [p['label']]} | ({'alias': p['alias']} if p['alias'] else {})
             out.append(o)
-        a = {'batchcomplete': True, 'query': {'pages': out}}
+        a = {'batchcomplete': True, 'query': {'redirects': moved, 'pages': out}}
         return a | {'continue': more} if more and 'excontinue' not in q else a
 
     def pictures(self, q):

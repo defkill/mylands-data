@@ -6,13 +6,13 @@ what is in each. Refuses while something has not been asked about yet, unless to
 import argparse, collections, hashlib, json, math, pathlib, struct, sys, urllib.parse, zlib
 
 import area
-from collect import LANGUAGES
+from collect import LANGUAGES, SPOKEN, told_of
 
 MAGIC = b'MLW1'
 # Said in each file itself: whose the texts are.
 CREDIT = 'Wikipedia contributors, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/; names and descriptions: Wikidata, CC0'
 # A beginning longer than this ends with the paragraph, or else the sentence, that does not go over it.
-LONGEST = 1500
+LONGEST = 3000
 # More names than this of one thing in one language are not of use.
 NAMES = 12
 
@@ -98,7 +98,7 @@ def crc(lang, title): return zlib.crc32(f'{lang}:{title}'.encode())
 
 
 def write(path, code, name, date, places, rings):
-    """places: of each {'at', 'qid', 'told': [(language, article)], 'picture': (file, what is known of it) or None}."""
+    """places: of each {'at', 'qid', 'told': [(language, article)], 'titles': [(another language, title)], 'picture': (file, what is known of it) or None}."""
     unit = lambda d: math.floor(d * 100_000 + .5)
     places.sort(key=lambda p: (morton(unit(p['at'][0]), unit(p['at'][1])), p['qid'] or 0, p['told'][0][1]['title']))
     heads, texts, numbers, titles = Part(16384), Part(49152), Part(8192), Part(8192)
@@ -120,13 +120,18 @@ def write(path, code, name, date, places, rings):
         r.u(p['qid'] or 0)
         r.u(len(p['told']))
         for lang, a in p['told']:
-            r.u(LANGUAGES.index(lang))
+            r.u(SPOKEN.index(lang))
             r.s(a['title'])
             r.s(a.get('about', ''))
             names = a.get('names', [])[:NAMES]
             r.u(len(names))
             for n in names: r.s(n)
             by_title.append((crc(lang, a['title']), i))
+        r.u(len(p['titles']))
+        for lang, title in p['titles']:
+            r.u(SPOKEN.index(lang))
+            r.s(title)
+            by_title.append((crc(lang, title), i))
         if not p['picture']: r.s('')
         else:
             file, told = p['picture']
@@ -174,7 +179,7 @@ def write(path, code, name, date, places, rings):
         for n in box: index.z(n)
     for first in firsts:
         for key in first: index.u(key)
-    for words in LANGUAGES, patterns, licences:
+    for words in SPOKEN, patterns, licences:
         index.u(len(words))
         for w in words: index.s(w)
     index.u(len(rings))
@@ -196,24 +201,38 @@ def write(path, code, name, date, places, rings):
 
 def collected(folder):
     """What there is of every place on the map: the places of each region, and what was never asked about."""
-    read = lambda f: (json.loads(line) for line in open(folder / f, encoding='utf-8'))
-    articles = {(a['lang'], a['page']): a for a in read('articles.jsonl')}
-    pictures = {p['file']: p for p in read('pictures.jsonl')}
-    things, left = {}, 0
+    read = lambda f, key: {key(r): r for r in map(json.loads, open(folder / f, encoding='utf-8'))}
+    articles = read('articles.jsonl', lambda r: (r['lang'], r['page']))
+    known = read('things.jsonl', lambda r: r['qid'])
+    others = read('others.jsonl', lambda r: (r['lang'], r['asked']))
+    pictures = read('pictures.jsonl', lambda r: r['file'])
+    things, on_it, left = {}, [], 0
     for line in open(folder / 'places.tsv', encoding='utf-8'):
         lang, page, la, lo, code = line.rstrip('\n').split('\t')
+        on_it.append((lang, int(page)))
         a = articles.get((lang, int(page)))
         if a is None: left += 1
         elif 'text' in a: things.setdefault(a.get('qid') or (lang, page), {}).setdefault(lang, (a, (float(la), float(lo)), code))
+    left += sum(k not in others for k in told_of(on_it, articles, known))
     regions = collections.defaultdict(list)
     for qid, told in things.items():
-        told = [(lang, *told[lang]) for lang in LANGUAGES if lang in told]
-        at = middle([t[2] for t in told])
-        images = [t[1]['image'] for t in told if 'image' in t[1]]
+        links = {}
+        if isinstance(qid, str):
+            left += qid not in known
+            links = known.get(qid, {}).get('links', {})
+        placed = [told[lang] for lang in LANGUAGES if lang in told]
+        at = middle([t[1] for t in placed])
+        words = []
+        for lang in LANGUAGES:
+            a = told[lang][0] if lang in told else others.get((lang, links.get(lang)), {})
+            # What an article with no place leads to may be of another thing: of the district, where the village has only a line in it.
+            if 'text' in a and (lang in told or a.get('qid') == qid): words.append((lang, a))
+        images = [a['image'] for _, a in words if 'image' in a]
         left += sum(i not in pictures for i in images[:1])
         shown = next(((i, pictures[i]) for i in images if 'url' in pictures.get(i, {})), None)
-        regions[next(t[3] for t in told if t[2] == at)].append({
-            'at': at, 'qid': int(qid[1:]) if isinstance(qid, str) else None, 'told': [(t[0], t[1]) for t in told], 'picture': shown})
+        regions[next(t[2] for t in placed if t[1] == at)].append({
+            'at': at, 'qid': int(qid[1:]) if isinstance(qid, str) else None, 'told': words,
+            'titles': [(lang, links[lang]) for lang in SPOKEN if lang not in LANGUAGES and lang in links], 'picture': shown})
     return regions, left
 
 

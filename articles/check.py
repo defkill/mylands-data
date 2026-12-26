@@ -20,8 +20,8 @@ def main():
     wrong, began = [], time.time()
     for code, p in some:
         f, titles = files[code], [(lang, a['title']) for lang, a in p['told']]
-        same = lambda q: q is not None and [(t.lang, t.title) for t in q.told] == titles
-        ways = [f.by_title(*t) for t in titles] + ([f.by_number(p['qid'])] if p['qid'] else [])
+        same = lambda q: q is not None and [(t.lang, t.title) for t in q.told] == titles and q.titles == p['titles']
+        ways = [f.by_title(*t) for t in titles + p['titles']] + ([f.by_number(p['qid'])] if p['qid'] else [])
         ways.append(next((q for _, q in f.near(*p['at'], 2) if same(q)), None))
         if not all(map(same, ways)): wrong.append(f'{code} {titles}: not found')
         elif f.texts(ways[0]) != [shorter(a['text']) for _, a in p['told']]: wrong.append(f'{code} {titles}: another text')
@@ -33,6 +33,7 @@ def main():
         if long_: print(f'{lang}: beginnings {len(long_):,}, half of them no longer than {long_[len(long_) // 2]}, nine in ten {long_[len(long_) * 9 // 10]}, the longest {long_[-1]:,}; '
                         f'cut at {LONGEST}: {sum(n > LONGEST for n in long_):,}; {sum(long_) / 1e6:.1f} million letters')
     print('told of in: ' + ', '.join(f'{"+".join(k)} {n:,}' for k, n in collections.Counter(tuple(l for l, _ in p['told']) for _, p in all_).most_common()))
+    print('and has an article in: ' + ', '.join(f'{lang} {n:,}' for lang, n in collections.Counter(lang for _, p in all_ for lang, _ in p['titles']).most_common()))
     print(f'without a number: {sum(not p["qid"] for _, p in all_):,}; without a picture, though its article has one: {sum(not p["picture"] and any("image" in a for _, a in p["told"]) for _, p in all_):,}')
     for code, p in random.Random(11).sample(all_, min(12, len(all_))): print(code + ' ' + read.told(files[code], files[code].by_title(p['told'][0][0], p['told'][0][1]['title'])))
     if wrong: sys.exit('\n'.join(wrong[:30]))

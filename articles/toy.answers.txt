@@ -1,9 +1,9 @@
 ? UA-99 file 
-UA-99 | Тестова область | 3 | 11 | Wikipedia contributors, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/; names and descriptions: Wikidata, CC0
+UA-99 | Тестова область | 9 | 11 | Wikipedia contributors, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/; names and descriptions: Wikidata, CC0
 ? UA-98 file 
-UA-98 | Столиця | 3 | 1 | Wikipedia contributors, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/; names and descriptions: Wikidata, CC0
+UA-98 | Столиця | 9 | 1 | Wikipedia contributors, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/; names and descriptions: Wikidata, CC0
 ? UA-97 file 
-UA-97 | Велика область | 3 | 1500 | Wikipedia contributors, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/; names and descriptions: Wikidata, CC0
+UA-97 | Велика область | 9 | 1500 | Wikipedia contributors, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/; names and descriptions: Wikidata, CC0
 ? UA-99 has 48.45,35.05
 true
 ? UA-99 has 48.75,35.7
@@ -19,13 +19,17 @@ true
   uk: Містечко | місто в Тестовій області, Україна | Червоне; Слобода | Місте́чко — місто в Україні, центр Західного району. Населення — 1000 осіб.¶¶Відоме з 1650 року.
   ru: Местечко (город) | город в Тестовой области Украины | Местечко; Красное | Местечко (укр. Містечко) — город на Украине.
   en: Mistechko | City in Test Oblast, Ukraine | Horodok; Mistechko, Ukraine | Mistechko is a city in Ukraine.
+  besides: de: Mistetschko; ja: ミステーチコ; zh: 小镇
   Містечко, центр.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg/1280px-%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg | 1280 | 960 | Хтось Такий & Co. | CC BY-SA 4.0
 48.45100 35.04900 Q9002
   uk: Замок | замок у Містечку |  | За́мок — пам’ятка архітектури.
+  ru: Замок (Местечко) | замок в Местечке | Замок | Замок — памятник архитектуры.
   en: Mistechko Castle | castle | The Castle | Mistechko Castle is a castle.
   Castle (view) & moat's "wall".jpg | https://upload.wikimedia.org/wikipedia/commons/7/78/Castle_%28view%29_%26_moat%27s_%22wall%22.jpg | 1000 | 800 | Unknown author and others and others and others and others and others and others and others and others and others and ot… | CC BY 3.0
 48.45110 35.04910 Q9003
   uk: Замок (станція метро) | станція метро | Замок | «Замок» — станція метро.
+  ru: Замок (станция метро) |  | Замок | «Замок» — станция метро.
+  Станция.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/%D0%A1%D1%82%D0%B0%D0%BD%D1%86%D0%B8%D1%8F.jpg/1280px-%D0%A1%D1%82%D0%B0%D0%BD%D1%86%D0%B8%D1%8F.jpg | 1280 | 960 | Я | CC BY-SA 4.0
 48.45500 35.05500 Q0
   uk: Музей міста |  |  | Музе́й мі́ста — музей.
 48.45500 35.05510 Q9005
@@ -36,13 +40,17 @@ true
   uk: Містечко | місто в Тестовій області, Україна | Червоне; Слобода | Місте́чко — місто в Україні, центр Західного району. Населення — 1000 осіб.¶¶Відоме з 1650 року.
   ru: Местечко (город) | город в Тестовой области Украины | Местечко; Красное | Местечко (укр. Містечко) — город на Украине.
   en: Mistechko | City in Test Oblast, Ukraine | Horodok; Mistechko, Ukraine | Mistechko is a city in Ukraine.
+  besides: de: Mistetschko; ja: ミステーチコ; zh: 小镇
   Містечко, центр.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg/1280px-%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg | 1280 | 960 | Хтось Такий & Co. | CC BY-SA 4.0
 48.45100 35.04900 Q9002
   uk: Замок | замок у Містечку |  | За́мок — пам’ятка архітектури.
+  ru: Замок (Местечко) | замок в Местечке | Замок | Замок — памятник архитектуры.
   en: Mistechko Castle | castle | The Castle | Mistechko Castle is a castle.
   Castle (view) & moat's "wall".jpg | https://upload.wikimedia.org/wikipedia/commons/7/78/Castle_%28view%29_%26_moat%27s_%22wall%22.jpg | 1000 | 800 | Unknown author and others and others and others and others and others and others and others and others and others and ot… | CC BY 3.0
 48.45110 35.04910 Q9003
   uk: Замок (станція метро) | станція метро | Замок | «Замок» — станція метро.
+  ru: Замок (станция метро) |  | Замок | «Замок» — станция метро.
+  Станция.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/%D0%A1%D1%82%D0%B0%D0%BD%D1%86%D0%B8%D1%8F.jpg/1280px-%D0%A1%D1%82%D0%B0%D0%BD%D1%86%D0%B8%D1%8F.jpg | 1280 | 960 | Я | CC BY-SA 4.0
 48.45500 35.05500 Q0
   uk: Музей міста |  |  | Музе́й мі́ста — музей.
 48.45500 35.05510 Q9005
@@ -57,17 +65,20 @@ true
 ? UA-99 near 48.451,35.049,30
 48.45100 35.04900 Q9002
   uk: Замок | замок у Містечку |  | За́мок — пам’ятка архітектури.
+  ru: Замок (Местечко) | замок в Местечке | Замок | Замок — памятник архитектуры.
   en: Mistechko Castle | castle | The Castle | Mistechko Castle is a castle.
   Castle (view) & moat's "wall".jpg | https://upload.wikimedia.org/wikipedia/commons/7/78/Castle_%28view%29_%26_moat%27s_%22wall%22.jpg | 1000 | 800 | Unknown author and others and others and others and others and others and others and others and others and others and ot… | CC BY 3.0
 48.45110 35.04910 Q9003
   uk: Замок (станція метро) | станція метро | Замок | «Замок» — станція метро.
+  ru: Замок (станция метро) |  | Замок | «Замок» — станция метро.
+  Станция.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/%D0%A1%D1%82%D0%B0%D0%BD%D1%86%D0%B8%D1%8F.jpg/1280px-%D0%A1%D1%82%D0%B0%D0%BD%D1%86%D0%B8%D1%8F.jpg | 1280 | 960 | Я | CC BY-SA 4.0
 ? UA-99 near 48.9,34.1,1000
 nothing
 ? UA-99 near 48.6,35.5,5
 48.60000 35.50000 Q9006
-  uk: Довга гора |  |  | Довга гора — гора.¶Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга.
-  ru: Долгая гора |  |  | Она долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, и всё. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая.
-  en: Long mountain |  |  | word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word…
+  uk: Довга гора |  |  | Довга гора — гора.¶Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. Вона довга. ¶Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга. Дуже довга.
+  ru: Долгая гора |  |  | Она долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, долгая, и всё. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая. Очень долгая.
+  en: Long mountain |  |  | word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word…
   Mountain.png | https://upload.wikimedia.org/wikipedia/commons/3/39/Mountain.png | 640 | 480 | Me | CC0
 ? UA-98 near 48.75,35.7,1000
 48.75000 35.70000 Q9011
@@ -140,6 +151,7 @@ nothing
   uk: Містечко | місто в Тестовій області, Україна | Червоне; Слобода | Місте́чко — місто в Україні, центр Західного району. Населення — 1000 осіб.¶¶Відоме з 1650 року.
   ru: Местечко (город) | город в Тестовой области Украины | Местечко; Красное | Местечко (укр. Містечко) — город на Украине.
   en: Mistechko | City in Test Oblast, Ukraine | Horodok; Mistechko, Ukraine | Mistechko is a city in Ukraine.
+  besides: de: Mistetschko; ja: ミステーチコ; zh: 小镇
   Містечко, центр.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg/1280px-%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg | 1280 | 960 | Хтось Такий & Co. | CC BY-SA 4.0
 ? UA-99 number 9005
 48.45500 35.05510 Q9005
@@ -168,18 +180,21 @@ nothing
   uk: Містечко | місто в Тестовій області, Україна | Червоне; Слобода | Місте́чко — місто в Україні, центр Західного району. Населення — 1000 осіб.¶¶Відоме з 1650 року.
   ru: Местечко (город) | город в Тестовой области Украины | Местечко; Красное | Местечко (укр. Містечко) — город на Украине.
   en: Mistechko | City in Test Oblast, Ukraine | Horodok; Mistechko, Ukraine | Mistechko is a city in Ukraine.
+  besides: de: Mistetschko; ja: ミステーチコ; zh: 小镇
   Містечко, центр.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg/1280px-%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg | 1280 | 960 | Хтось Такий & Co. | CC BY-SA 4.0
 ? UA-99 title ru:Местечко (город)
 48.45000 35.05010 Q9001
   uk: Містечко | місто в Тестовій області, Україна | Червоне; Слобода | Місте́чко — місто в Україні, центр Західного району. Населення — 1000 осіб.¶¶Відоме з 1650 року.
   ru: Местечко (город) | город в Тестовой области Украины | Местечко; Красное | Местечко (укр. Містечко) — город на Украине.
   en: Mistechko | City in Test Oblast, Ukraine | Horodok; Mistechko, Ukraine | Mistechko is a city in Ukraine.
+  besides: de: Mistetschko; ja: ミステーチコ; zh: 小镇
   Містечко, центр.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg/1280px-%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg | 1280 | 960 | Хтось Такий & Co. | CC BY-SA 4.0
 ? UA-99 title en:Mistechko
 48.45000 35.05010 Q9001
   uk: Містечко | місто в Тестовій області, Україна | Червоне; Слобода | Місте́чко — місто в Україні, центр Західного району. Населення — 1000 осіб.¶¶Відоме з 1650 року.
   ru: Местечко (город) | город в Тестовой области Украины | Местечко; Красное | Местечко (укр. Містечко) — город на Украине.
   en: Mistechko | City in Test Oblast, Ukraine | Horodok; Mistechko, Ukraine | Mistechko is a city in Ukraine.
+  besides: de: Mistetschko; ja: ミステーチコ; zh: 小镇
   Містечко, центр.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg/1280px-%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg | 1280 | 960 | Хтось Такий & Co. | CC BY-SA 4.0
 ? UA-99 title en:Містечко
 nothing
@@ -207,4 +222,36 @@ nothing
   ru: Село 777 (Большая область) | село на Украине | Село 777 | Село 777 — село на Украине, в Большой области. Население — 849 человек.
   Село 777.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/%D0%A1%D0%B5%D0%BB%D0%BE_777.jpg/1280px-%D0%A1%D0%B5%D0%BB%D0%BE_777.jpg | 1280 | 960 | Автор 0 | Public domain
 ? UA-97 title ru:Село 776 (Большая область)
+nothing
+? UA-99 title ru:Замок (Местечко)
+48.45100 35.04900 Q9002
+  uk: Замок | замок у Містечку |  | За́мок — пам’ятка архітектури.
+  ru: Замок (Местечко) | замок в Местечке | Замок | Замок — памятник архитектуры.
+  en: Mistechko Castle | castle | The Castle | Mistechko Castle is a castle.
+  Castle (view) & moat's "wall".jpg | https://upload.wikimedia.org/wikipedia/commons/7/78/Castle_%28view%29_%26_moat%27s_%22wall%22.jpg | 1000 | 800 | Unknown author and others and others and others and others and others and others and others and others and others and ot… | CC BY 3.0
+? UA-99 title ru:Замок (станция метро)
+48.45110 35.04910 Q9003
+  uk: Замок (станція метро) | станція метро | Замок | «Замок» — станція метро.
+  ru: Замок (станция метро) |  | Замок | «Замок» — станция метро.
+  Станция.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/%D0%A1%D1%82%D0%B0%D0%BD%D1%86%D0%B8%D1%8F.jpg/1280px-%D0%A1%D1%82%D0%B0%D0%BD%D1%86%D0%B8%D1%8F.jpg | 1280 | 960 | Я | CC BY-SA 4.0
+? UA-99 title en:Monument (Mistechko)
+nothing
+? UA-99 title de:Mistetschko
+48.45000 35.05010 Q9001
+  uk: Містечко | місто в Тестовій області, Україна | Червоне; Слобода | Місте́чко — місто в Україні, центр Західного району. Населення — 1000 осіб.¶¶Відоме з 1650 року.
+  ru: Местечко (город) | город в Тестовой области Украины | Местечко; Красное | Местечко (укр. Містечко) — город на Украине.
+  en: Mistechko | City in Test Oblast, Ukraine | Horodok; Mistechko, Ukraine | Mistechko is a city in Ukraine.
+  besides: de: Mistetschko; ja: ミステーチコ; zh: 小镇
+  Містечко, центр.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg/1280px-%D0%9C%D1%96%D1%81%D1%82%D0%B5%D1%87%D0%BA%D0%BE%2C_%D1%86%D0%B5%D0%BD%D1%82%D1%80.jpg | 1280 | 960 | Хтось Такий & Co. | CC BY-SA 4.0
+? UA-99 title pl:Misteczko
+nothing
+? UA-99 title fr:Île
+nothing
+? UA-99 title fr:L'Île aux pêcheurs
+47.99900 35.00000 Q9012
+  uk: Рибальський острів |  |  | Острів.
+  besides: de: Fischerinsel; fr: L'Île aux pêcheurs
+? UA-99 title ru:Вишнёвое
+nothing
+? UA-99 title ru:Вишнёвый район
 nothing

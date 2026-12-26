@@ -65,8 +65,8 @@ jobs:
         if: always()
         run: |
           [ -f work/collected/places.tsv ] || exit 0
-          gzip -9 -k work/collected/articles.jsonl work/collected/pictures.jsonl
-          gh release upload collected work/collected/articles.jsonl.gz work/collected/pictures.jsonl.gz --clobber
+          gzip -9 -k work/collected/*.jsonl
+          gh release upload collected work/collected/*.jsonl.gz --clobber
 
       - name: Files
         env:

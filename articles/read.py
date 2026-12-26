@@ -33,7 +33,8 @@ class Reader:
 
 
 class Place:
-    def __init__(self, no, la, lo, qid, told, picture): self.no, self.la, self.lo, self.qid, self.told, self.picture = no, la, lo, qid, told, picture
+    def __init__(self, no, la, lo, qid, told, titles, picture):
+        self.no, self.la, self.lo, self.qid, self.told, self.titles, self.picture = no, la, lo, qid, told, titles, picture
 
 
 class File:
@@ -86,6 +87,7 @@ class File:
             qid = r.u()
             told = []
             for _ in range(r.u()): told.append(Told(self.languages[r.u()], r.s(), r.s(), [r.s() for _ in range(r.u())]))
+            titles = [(self.languages[r.u()], r.s()) for _ in range(r.u())]
             file, picture = r.s(), None
             if file:
                 p = r.u()
@@ -93,7 +95,7 @@ class File:
                 url = self.patterns[p - 1].replace('{n}', quoted(file)).replace('{ab}', h[:2]).replace('{a}', h[0]) if p else r.s()
                 picture = Picture(file, url, r.u(), r.u(), r.s(), self.licences[r.u()])
             if r.at != end: raise ValueError('damaged')
-            yield Place(no, la, lo, qid, told, picture)
+            yield Place(no, la, lo, qid, told, titles, picture)
             no += 1
 
     def holding(self, part, record):
@@ -135,7 +137,7 @@ class File:
 
     def by_title(self, lang, title):
         # Two titles may come to one number: the place itself says what it is called.
-        return next((p for p in map(self.place, self.under(3, crc(lang, title))) if any(t.lang == lang and t.title == title for t in p.told)), None)
+        return next((p for p in map(self.place, self.under(3, crc(lang, title))) if (lang, title) in [t[:2] for t in p.told] + p.titles), None)
 
     def near(self, latitude, longitude, metres):
         """The places no farther than so many metres, the nearest first, each with how far it is."""
@@ -171,6 +173,7 @@ def far(la, lo, la2, lo2):
 def told(f, p):
     out = [f'{p.la / 1e5:.5f} {p.lo / 1e5:.5f} Q{p.qid}']
     for t, text in zip(p.told, f.texts(p)): out.append(f'  {t.lang}: {t.title} | {t.about} | {"; ".join(t.names)} | {text}'.replace('\n', '¶'))
+    if p.titles: out.append('  besides: ' + '; '.join(f'{lang}: {title}' for lang, title in p.titles))
     if p.picture: out.append('  ' + ' | '.join(map(str, p.picture)))
     return '\n'.join(out)
 
