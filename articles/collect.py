@@ -123,15 +123,15 @@ class Server:
 
 
 def rows(lines, wanted):
-    """The rows of a table in a dump, of each only the columns wanted, in bytes."""
+    """The rows of a table in a dump, of each only the columns wanted, in bytes: all in one line after VALUES, or a line for each."""
     value = re.compile(rb"'((?:[^'\\]|\\.)*)'|([^',()]+)")
     row = re.compile(rb"\(((?:[^'()]|'(?:[^'\\]|\\.)*')*)\)")
     names = []
     for line in lines:
         if line.startswith(b'  `'): names.append(line.split(b'`')[1].decode())
-        elif line.startswith(b'INSERT INTO'):
+        elif line.startswith((b'INSERT INTO', b'(')):
             at = [names.index(w) for w in wanted]
-            for m in row.finditer(line, line.index(b'VALUES') + 6):
+            for m in row.finditer(line, line.index(b'VALUES') + 6 if line.startswith(b'I') else 0):
                 v = value.findall(m[1])
                 yield [v[i][0] or v[i][1] for i in at]
 
@@ -169,6 +169,9 @@ def on_the_map(lang, regions, folder):
                 code = area.of(regions, la, lo)
                 if code: found[int(page)] = (la, lo, code)
     print(f'{lang}: {all_:,} places on its map, {len(found):,} of them here', flush=True)
+    if not found:
+        # Not that there are none: the table is laid out otherwise than it was.
+        with gzip.open(f, 'rb') as lines: sys.exit(b''.join(line[:400].rstrip(b'\n') + b'\n' for _, line in zip(range(60), lines)).decode(errors='replace'))
     return found
 
 

@@ -183,12 +183,13 @@ def address(name, p, wide):
 
 
 def dump(lang):
-    """A table as the dumps have it."""
+    """A table as the dumps have it: now a line for each row, before all of them in one."""
     names = ['gt_id', 'gt_page_id', 'gt_globe', 'gt_primary', 'gt_lat', 'gt_lon', 'gt_dim', 'gt_type', 'gt_name', 'gt_country', 'gt_region', 'gt_lat_int', 'gt_lon_int']
     rows = [f"({i},{n},'{globe}',{first},{la:.8f},{lo:.8f},1000,'city','It''s \\'so\\', (or not)',NULL,'UA',{round(la * 10)},{round(lo * 10)})".replace("It''s", "It\\'s")
             for i, (n, globe, first, la, lo) in enumerate(AT[lang])]
     text = 'DROP TABLE IF EXISTS `geo_tags`;\nCREATE TABLE `geo_tags` (\n' + ''.join(f'  `{n}` int(10) unsigned NOT NULL,\n' for n in names) + '  PRIMARY KEY (`gt_id`)\n);\n'
-    for i in range(0, len(rows), 400): text += 'INSERT INTO `geo_tags` VALUES ' + ','.join(rows[i:i + 400]) + ';\n'
+    begin, between = ('INSERT INTO `geo_tags` VALUES ', ',') if lang == RU else ('INSERT INTO `geo_tags` VALUES\n', ',\n')
+    for i in range(0, len(rows), 400): text += begin + between.join(rows[i:i + 400]) + ';\n'
     return gzip.compress(text.encode())
 
 
