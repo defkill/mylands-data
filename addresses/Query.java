@@ -30,10 +30,14 @@ final class Query {
     /** A run of letters, or of digits, and what parts it from the one before: 0 nothing, else one of «,/-. »; [said]: the text, or what it says, in Latin letters, in ours: «St» is «вул». */
     private record Token(String text, String said, boolean digits, char before) {}
 
-    private static final Set<String> FLAT = Names.folded("кв", "квартира", "оф", "офіс", "офис", "під'їзд", "подъезд", "під", "под", "поверх", "этаж", "эт",
-            "кімн", "кімната", "комн", "комната"),
+    private static final Set<String> FLAT = Names.folded("кв", "квартира", "оф", "офіс", "офис", "під'їзд", "подъезд", "під", "под", "поверх", "пов", "этаж", "эт",
+            "кімн", "кімната", "комн", "комната", "секція", "секция", "блок", "парадне", "парадное", "вхід", "вход", "кабінет", "кабинет", "каб", "приміщення", "прим",
+            "помещение", "пом", "домофон", "код"),
             // Of those the ones a number may stand before: «2 поверх», «2-й під'їзд».
-            FLOOR = Names.folded("під'їзд", "подъезд", "поверх", "этаж", "эт"),
+            FLOOR = Names.folded("під'їзд", "подъезд", "поверх", "пов", "этаж", "эт", "секція", "секция", "парадне", "парадное", "вхід", "вход",
+                    "кабінет", "кабинет", "каб"),
+            // Of these the ones it is sure to belong to: «ТЦ Глобус, 3 поверх».
+            STOREY = Names.folded("поверх", "пов", "этаж", "эт"),
             // And these, when nothing follows: there is a «вулиця Під Дубом».
             FLOOR_LAST = Names.folded("під", "под", "кв", "квартира", "оф", "офіс", "офис"),
             LETTER = Names.folded("літера", "літ", "литера", "лит"),
@@ -55,7 +59,7 @@ final class Query {
     static {
         for (String l : List.of("вул vul vulica ul street str st", "пров prov per lane ln", "просп prosp pr avenue ave av", "бульв bulv bul boulevard blvd", "пл pl square sq",
                 "шосе highway hwy", "узвіз descent", "наб nab embankment", "дорога road rd", "алея alley", "квартал quarter", "мкр mkr microdistrict",
-                "кв kv apt apartment flat", "оф office", "під'їзд entrance", "поверх floor", "кімн room", "літ lit", "буд bud dom d building bldg", "корп korp", "к k",
+                "кв kv apt apartment flat", "оф office", "під'їзд entrance", "поверх floor pov", "кімн room", "літ lit", "буд bud dom d building bldg", "корп korp", "к k",
                 "область obl region", "район district", "м m", "с s", "смт smt", "Україна Ukraine")) {
             String[] w = l.split(" ");
             for (int i = 1; i < w.length; i++) SAID.put(Names.fold(w[i]), Names.fold(w[0]));
@@ -87,9 +91,14 @@ final class Query {
                 if (next != null && ordinal(next)) gone[i + 1] = true;
             } else if (floor >= 0) {
                 gone[floor] = gone[i] = true;
-            } else if (i > 0 && FLAT.contains(x.said) && next != null && next.digits) {
-                // «кв. 7», «оф. 12а», «кв. 4/5».
+            } else if (i > 0 && FLAT.contains(x.said) && next != null && next.digits && (x.before != '-' || t.get(i - 1).digits)) {
+                // «кв. 7», «оф. 12а», «кв. 4/5»; not «Штаб-квартира 3».
                 for (int end = numbers(t, i + 1, new StringBuilder()), j = i; j < end; j++) gone[j] = true;
+            } else if (FLAT.contains(x.said) && (next == null || next.before == ',' || FLOOR.contains(x.said) || lettered(t, i + 1))
+                    && (i > 1 && t.get(i - 1).digits || i > 2 && t.get(i - 1).text.length() == 1 && t.get(i - 2).digits)) {
+                // No number of its own, and the one before it is the house's: «36, поверх», «36, кв.», «36, блок Б», «36а вхід з двору».
+                gone[i] = true;
+                for (int j = i + 1; j < n && t.get(j).before != ','; j++) gone[j] = true;
             } else if (i > 0 && LETTER.contains(x.said) && next != null && next.text.length() == 1) {
                 // «10 літ. А»: a part of house 10 that few maps have.
                 gone[i] = gone[i + 1] = true;
@@ -156,21 +165,40 @@ final class Query {
         return i + 1 < t.size() && gone[i + 1] && ordinal(t.get(i + 1));
     }
 
+    /** Whether a letter stands at [i] by itself: «блок Б»; not «м. Київ». */
+    private static boolean lettered(List<Token> t, int i) {
+        return !t.get(i).digits && t.get(i).text.length() == 1 && (i + 1 == t.size() || t.get(i + 1).before != '.');
+    }
+
     /** For «поверх» or its like at [i], the number said before it, not after: «36, 2 поверх», «36, 2-й під'їзд»; −1: none is. */
     private static int floor(List<Token> t, boolean[] gone, int i) {
         Token x = t.get(i), next = i + 1 < t.size() ? t.get(i + 1) : null;
         boolean last = FLOOR_LAST.contains(x.said);
-        if (!last && !FLOOR.contains(x.said)) return -1;
+        // «36, поверх 2»: after a comma it is another matter than the number before.
+        if (!last && !FLOOR.contains(x.said) || x.before == ',') return -1;
         int p = i - 1;
         boolean eighth = p > 0 && t.get(p - 1).digits && eighth(t, gone, p - 1);
         if (eighth) p--;
         if (p < 0 || gone[p] || !t.get(p).digits || t.get(p).before == '/' || t.get(p).before == '-') return -1;
-        // Whether another number, before it, may be the house's.
-        boolean another = false;
-        for (int j = 0; j < p; j++) another |= t.get(j).digits && !gone[j];
+        // «3 секція» and no more: a name; in «36 корп. 2, вхід з двору» 2 is the building's.
+        if (p == 0 && next == null || p > 0 && PART.contains(t.get(p - 1).said)) return -1;
+        // Whether another number, before it, may be the house's: in «Хрещатик 36 вхід з двору» there is none, and it is this one.
+        boolean another = false, named = false;
+        for (int j = 0; j < p; j++) if (t.get(j).digits && !gone[j] && !eighth(t, gone, j)) {
+            another = true;
+            named |= j > 0;
+        }
         if (last) return another && (next == null || next.before == ',') ? p : -1;
-        // «36 поверх 2» is not «36 поверх», and «36, 2 під'їзд 3 поверх» is.
-        return eighth || next == null || !next.digits || another && t.get(p).before == ',' ? p : -1;
+        // «36, 2 під'їзд 3 поверх 4 кабінет»: one after another.
+        if (eighth || named && t.get(p).before == ',' || p > 0 && gone[p - 1] && FLAT.contains(t.get(p - 1).said)) return p;
+        // «36 поверх 2»: the one after it is its own, unless that is of the next: «2 під'їзд 3 поверх».
+        boolean own = numbered(t, i) && !(i + 2 < t.size() && FLOOR.contains(t.get(i + 2).said) && t.get(i + 2).before != ',' && !numbered(t, i + 2));
+        return !own && (another || p == 0 || STOREY.contains(x.said)) ? p : -1;
+    }
+
+    /** Whether a number follows the word at [i]: «поверх 2». */
+    private static boolean numbered(List<Token> t, int i) {
+        return i + 1 < t.size() && t.get(i + 1).digits && t.get(i + 1).before != ',';
     }
 
     /** Whether token [i] is still of the house's number begun at [at]: «12/3», «12-14», «12 к 2». */
