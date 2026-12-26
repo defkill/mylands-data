@@ -9,7 +9,7 @@ final class Extract {
     static final String[] KEYS = {"name", "name:uk", "name:ru", "old_name", "old_name:uk", "old_name:ru", "highway", "place", "addr:housenumber",
             "addr:street", "addr:place", "addr:city", "boundary", "admin_level", "amenity", "shop", "tourism", "historic", "leisure", "office",
             "railway", "public_transport", "natural", "craft", "healthcare", "man_made", "aeroway", "waterway", "type", "population", "ISO3166-2",
-            "water"};
+            "water", "wikidata"};
     static final Map<String, Integer> KEY = new HashMap<>();
     static {
         for (int i = 0; i < KEYS.length; i++) KEY.put(KEYS[i], i);
@@ -20,7 +20,7 @@ final class Extract {
     static final int NAME = k("name"), UK = k("name:uk"), RU = k("name:ru"), OLD = k("old_name"), OLD_UK = k("old_name:uk"), OLD_RU = k("old_name:ru"),
             HIGHWAY = k("highway"), RAILWAY = k("railway"), PLACE = k("place"), NUMBER = k("addr:housenumber"), STREET = k("addr:street"), APLACE = k("addr:place"),
             CITY = k("addr:city"), BOUNDARY = k("boundary"), LEVEL = k("admin_level"), TYPE = k("type"), POPULATION = k("population"),
-            ISO = k("ISO3166-2");
+            ISO = k("ISO3166-2"), WATERWAY = k("waterway"), WIKIDATA = k("wikidata");
 
     /** Kinds of a named place, the first that is there. */
     static final int[] KIND = {k("amenity"), k("shop"), k("tourism"), k("historic"), k("healthcare"), k("office"), k("craft"),
@@ -30,12 +30,16 @@ final class Extract {
     /** Of railways a station is a place; a line of them, though it has a name, is not. */
     static final Set<String> LINES = Set.of("rail", "tram", "subway", "light_rail", "narrow_gauge", "monorail", "miniature", "preserved", "disused",
             "abandoned", "construction", "proposed", "razed");
+    /** What the map tells of as one while its pieces bear the name: a river, a street with its houses. */
+    static final Set<String> WHOLES = Set.of("waterway", "associatedStreet", "street");
 
     /** A thing with its tags of interest, and where it is (1e-7 degrees). */
     static final class Thing {
         long id;
         char type;
         int lat, lon;
+        /** The number of the river or street it is a piece of; 0: of none that has one. */
+        int whole;
         final String[] tags = new String[KEYS.length];
         int[] line;
         String t(int k) {
@@ -57,11 +61,24 @@ final class Extract {
         String oldRu() {
             return tags[OLD_RU] != null ? tags[OLD_RU] : "";
         }
+        /** Which thing of Wikidata's it is; 0: the map does not say. */
+        int wikidata() {
+            int n = number(tags[WIKIDATA]);
+            return n != 0 ? n : whole;
+        }
         /** What it is, as the map says it: «amenity=cafe»; a part of a town: «place=suburb». Null: nothing of the kind. */
         String kind() {
             for (int k : KIND) if (tags[k] != null && !(k == RAILWAY && LINES.contains(tags[k]))) return KEYS[k] + "=" + tags[k];
             return tags[PLACE] != null && PARTS.contains(tags[PLACE]) ? "place=" + tags[PLACE] : null;
         }
+    }
+
+    /** 1899 of «Q1899», and of «Q1899;Q1900»; 0: it is no number of Wikidata's. */
+    static int number(String s) {
+        if (s == null || !s.startsWith("Q")) return 0;
+        int n = 0, i = 1;
+        for (; i < s.length() && i < 10 && s.charAt(i) >= '0' && s.charAt(i) <= '9'; i++) n = n * 10 + s.charAt(i) - '0';
+        return i == s.length() || s.charAt(i) == ';' ? n : 0;
     }
 
     static boolean cyrillic(String s) {
@@ -89,6 +106,8 @@ final class Extract {
     final List<Thing> places = new ArrayList<>();
     // settlements and parts of them, those that are points
     final List<Area> areas = new ArrayList<>();
+    /** Of the pieces of rivers and streets, the numbers of the whole. */
+    private final Map<Long, Integer> wholes = new ConcurrentHashMap<>();
     final AtomicLong nodes = new AtomicLong(), ways = new AtomicLong(), relations = new AtomicLong();
 
     Extract(File f) throws IOException {
@@ -166,6 +185,7 @@ final class Extract {
         int lat, lon;
         long id;
         char type;
+        int wikidata;
         double size;
         void done() {
             for (int[] r : rings) for (int i = 0; i < r.length; i += 2) {
@@ -228,6 +248,8 @@ final class Extract {
                     t.id = id;
                     t.type = 'r';
                     String type = t.t(TYPE);
+                    int whole = number(t.t(WIKIDATA));
+                    if (whole != 0 && type != null && WHOLES.contains(type)) for (int j = 0; j < m; j++) if (types[j] == 1) wholes.merge(mem[j], whole, Math::min);
                     boolean area = ("boundary".equals(type) || "multipolygon".equals(type)) && (("4".equals(t.t(LEVEL)) || "6".equals(t.t(LEVEL)))
                             && "administrative".equals(t.t(BOUNDARY)) || (t.t(PLACE) != null && SETTLED.contains(t.t(PLACE))
                             && t.name() != null));
@@ -343,6 +365,7 @@ final class Extract {
                     if (th == null) return;
                     th.id = wid;
                     th.type = 'w';
+                    if (th.t(HIGHWAY) != null || th.t(WATERWAY) != null) th.whole = wholes.getOrDefault(wid, 0);
                     boolean closed = c > 3 && refs[0] == refs[c - 1];
                     String place = th.t(PLACE), name = th.name();
                     if (place != null && name != null && closed && SETTLED.contains(place)) {
@@ -352,6 +375,7 @@ final class Extract {
                         a.name = name;
                         a.nameRu = th.ru();
                         a.uk = th.t(UK) != null;
+                        a.wikidata = th.wikidata();
                         a.place = place;
                         a.rings.add(line(refs, c));
                         a.done();
@@ -391,6 +415,7 @@ final class Extract {
                 a.name = r.t.name();
                 a.nameRu = r.t.ru();
                 a.uk = r.t.t(UK) != null;
+                a.wikidata = r.t.wikidata();
                 a.place = r.t.t(PLACE);
                 a.iso = r.t.t(ISO);
                 a.level = "4".equals(r.t.t(LEVEL)) ? 4 : "6".equals(r.t.t(LEVEL)) ? 6 : -1;

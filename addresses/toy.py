@@ -86,10 +86,10 @@ node(48.75, 35.70, place='city', name='Столиця')
 # A town drawn as a square of three lines, one of them the other way round.
 p, q, r, s = line((48.40, 35.00), (48.40, 35.10), (48.50, 35.10), (48.50, 35.00))
 relation([(way([p, q]), 'outer'), (way([s, r, q]), 'outer'), (way([s, p]), 'outer')], type='boundary', place='city', name='Містечко', name__ru='Городок')
-node(48.45, 35.05, place='city', name='Містечко', name__ru='Городок', population='1 000', old_name='Червоне; Слобода', old_name__ru='Красное')
+node(48.45, 35.05, place='city', name='Містечко', name__ru='Городок', population='1 000', old_name='Червоне; Слобода', old_name__ru='Красное', wikidata='Q9001')
 node(48.405, 35.005, place='suburb', name='Окраїна', name__ru='Окраина')
 node(48.495, 35.095, place='suburb', name='Залізничне')
-road('вулиця Зелена', (48.45, 35.05), (48.451, 35.051), (48.452, 35.052), name__ru='улица Зелёная')
+road('вулиця Зелена', (48.45, 35.05), (48.451, 35.051), (48.452, 35.052), name__ru='улица Зелёная', wikidata='Q9101')
 way(line((48.451, 35.06), (48.452, 35.06)), highway='footway')
 # One house as an outline, and once more as a shop in it; two numbers of one house; a house of several outlines; numbers with letters.
 way(box(48.4511, 35.0509), building='yes', addr__housenumber='12', addr__street='вулиця Зелена')
@@ -127,20 +127,29 @@ road('вулиця Мирна', (48.444, 35.044), (48.445, 35.045), name__ru='у
 house(48.4441, 35.0441, '2', 'вулиця Мирна', amenity='pharmacy', name='Аптека «Добра»', name__ru='Аптека «Добрая»')
 node(48.4550, 35.0550, tourism='museum', name='Музей міста', name__ru='Музей города')
 node(48.4560, 35.0560, highway='bus_stop', public_transport='platform', name='Музей')
-node(48.4561, 35.0562, highway='bus_stop', public_transport='platform', name='Музей')
-way(line((48.41, 35.02), (48.42, 35.03)), waterway='river', name='Тиха')
-way(line((48.42, 35.03), (48.43, 35.04)), waterway='river', name='Тиха')
+node(48.4561, 35.0562, highway='bus_stop', public_transport='platform', name='Музей', wikidata='Q9102')
+# Which thing of Wikidata's it is: said of the whole river, not of its pieces; of a street, not of the library in it; of one piece of
+# three, which is a bridge; of a place that is called otherwise there.
+relation([(way(line((48.41, 35.02), (48.42, 35.03)), waterway='river', name='Тиха'), 'main_stream'),
+          (way(line((48.42, 35.03), (48.43, 35.04)), waterway='river', name='Тиха'), 'main_stream')], type='waterway', name='Тиха', wikidata='Q9103')
+relation([(way(line((48.446, 35.046), (48.447, 35.047)), highway='residential', name='вулиця Тінява'), 'street'),
+          (way(box(48.4465, 35.0465), building='yes', amenity='library', name='Книгарня', addr__housenumber='4', addr__street='вулиця Тінява'), 'house')],
+         type='associatedStreet', name='вулиця Тінява', wikidata='Q9104')
+road('узвіз Крутий', (48.440, 35.040), (48.4401, 35.0401))
+road('узвіз Крутий', (48.4402, 35.0402), (48.4403, 35.0403), bridge='yes', wikidata='Q9105')
+road('узвіз Крутий', (48.4404, 35.0404), (48.4405, 35.0405))
+node(48.4500, 35.0510, historic='castle', name='Палац', wikidata='Q9002')
 # A village known by its point alone; two of one name, of which one has no streets; a peak far from all of them.
 node(48.60, 35.50, place='village', name='Село-на-Горі')
 road('Зелена вулиця', (48.6005, 35.501), (48.601, 35.502))
 house(48.6006, 35.5015, '1', 'вулиця Зелена')
-node(48.10, 34.20, place='village', name='Вишневе', name__ru='Вишнёвое')
-node(48.10, 35.80, place='village', name='Вишневе')
+node(48.10, 34.20, place='village', name='Вишневе', name__ru='Вишнёвое', wikidata='Q9007')
+node(48.10, 35.80, place='village', name='Вишневе', wikidata='Q9008')
 node(48.1003, 35.8003, addr__housenumber='7', addr__place='Вишневе')
 node(48.1004, 35.8005, addr__housenumber='11')
 road('вулиця Перша', (48.1001, 34.2001), (48.1002, 34.2002))
 house(48.1002, 34.2003, '7', 'вулиця Перша')
-node(48.60, 34.90, natural='peak', name='Гостра')
+node(48.60, 34.90, natural='peak', name='Гостра', wikidata='Q9106;Q9107')
 # Drawn under another name than its point has, and once more beside it: one settlement. One whose point is named in Russian alone.
 node(48.80, 34.50, place='village', name='Калинове', name__uk='Калинове', name__ru='Калиновое')
 square(48.79, 34.49, 48.81, 34.51, place='village', name='Ягідне', name__uk='Ягідне', name__ru='Калиновое')
@@ -148,11 +157,11 @@ square(48.815, 34.505, 48.825, 34.515, place='village', name='Калинове')
 road('Польова вулиця', (48.820, 34.510), (48.821, 34.511))
 house(48.8201, 34.5101, '3', 'Польова вулиця')
 node(48.30, 34.50, place='village', name='Мирное')
-square(48.29, 34.49, 48.31, 34.51, place='village', name='Мирное', name__uk='Мирне')
+square(48.29, 34.49, 48.31, 34.51, place='village', name='Мирное', name__uk='Мирне', wikidata='Q9108')
 house(48.3001, 34.5001, '5', 'улица Степная')
 # A line that has a name is no place.
 way(line((48.30, 34.60), (48.80, 34.60)), railway='rail', name='Тестова — Калинова')
-node(48.80, 34.60, railway='station', name='Калинова')
+node(48.80, 34.60, railway='station', name='Калинова', wikidata='9109')   # no such number
 
 # --- many things of made-up names
 

@@ -254,7 +254,7 @@ final class Find implements Closeable {
 
     // --- records
 
-    private record Street(String name, String old, String part, int town, int lat, int lon, int houses) {}
+    private record Street(String name, String old, String part, int town, int lat, int lon, int houses, int wikidata) {}
     private Street street(int no) throws IOException {
         int p = pieceOf(STREETS, no);
         In in = new In(piece(STREETS, p));
@@ -265,9 +265,10 @@ final class Find implements Closeable {
             in.u();
             in.u();
             in.u();
+            in.u();
         }
         int t = owner(tStreets, no);
-        return new Street(in.s(), in.s(), in.s(), t, tLat[t] + in.z(), tLon[t] + in.z(), in.u());
+        return new Street(in.s(), in.s(), in.s(), t, tLat[t] + in.z(), tLon[t] + in.z(), in.u(), in.u());
     }
 
     /** For piece [p] of the houses: where in it each street's begin. */
@@ -286,6 +287,7 @@ final class Find implements Closeable {
                 in.u();
                 in.u();
                 int n = in.u();
+                in.u();
                 if (j < first) continue;
                 out[j - first] = h.at;
                 for (; n > 0; n--) {
@@ -324,7 +326,7 @@ final class Find implements Closeable {
         return whole.isEmpty() ? longer : whole;
     }
 
-    private record Place(String name, String kind, int town, int lat, int lon, int street, String number) {}
+    private record Place(String name, String kind, int town, int lat, int lon, int wikidata, int street, String number) {}
     private Place place(int no) throws IOException {
         int p = pieceOf(PLACES, no);
         In in = new In(piece(PLACES, p));
@@ -335,12 +337,13 @@ final class Find implements Closeable {
             t += in.u();
             in.u();
             in.u();
+            in.u();
             if (in.u() != 0) in.skip();
         }
         String name = in.s(), kind = kinds[in.u()];
         t += in.u();
-        int la = tLat[t] + in.z(), lo = tLon[t] + in.z(), s = in.u();
-        return new Place(name, kind, t, la, lo, s - 1, s == 0 ? "" : in.s());
+        int la = tLat[t] + in.z(), lo = tLon[t] + in.z(), wikidata = in.u(), s = in.u();
+        return new Place(name, kind, t, la, lo, wikidata, s - 1, s == 0 ? "" : in.s());
     }
 
     // --- looking
@@ -348,9 +351,10 @@ final class Find implements Closeable {
     /**
      * [what] is there: a street with the number of a house, a street, a place; [where]: its settlement, with the part of it
      * where that tells it from another; [note]: «house», «street» — no such house, or none asked —, else the kind of place;
-     * [old]: what the street was called, when that is what was typed; [less]: not all that was typed is there.
+     * [old]: what the street was called, when that is what was typed; [less]: not all that was typed is there; [wikidata]: the
+     * number there of the street or the place, 0: not known, or a house.
      */
-    record Hit(String what, String where, String note, String old, double lat, double lon, double score, boolean less) {}
+    record Hit(String what, String where, String note, String old, double lat, double lon, double score, boolean less, int wikidata) {}
 
     /** What [typed] finds, the likeliest first; nearer to [lat], [lon] is better, unless they are NaN. */
     List<Hit> find(String typed, double lat, double lon, int most) throws IOException {
@@ -451,16 +455,16 @@ final class Find implements Closeable {
             if (q.number == null && beside(q.words, name)) score += 35;
             String where = town(s.town) + (s.part.isEmpty() ? "" : ", " + s.part);
             if (q.number == null) {
-                if (!s.name.isEmpty()) hits.add(new Hit(s.name, where, "street", old, s.lat / 1e5, s.lon / 1e5, score, less));
+                if (!s.name.isEmpty()) hits.add(new Hit(s.name, where, "street", old, s.lat / 1e5, s.lon / 1e5, score, less, s.wikidata));
                 continue;
             }
             List<House> h = houses(no, s, q.number);
             int block = q.number.indexOf('к');
             // «12 к2» where only 12 is known.
             if (h.isEmpty() && block > 0) h = houses(no, s, q.number.substring(0, block));
-            if (h.isEmpty() && !s.name.isEmpty()) hits.add(new Hit(s.name, where, "street", old, s.lat / 1e5, s.lon / 1e5, score - 25, less));
+            if (h.isEmpty() && !s.name.isEmpty()) hits.add(new Hit(s.name, where, "street", old, s.lat / 1e5, s.lon / 1e5, score - 25, less, s.wikidata));
             for (House x : h.subList(0, Math.min(4, h.size()))) hits.add(new Hit((s.name.isEmpty() ? town[s.town] : s.name) + ", " + x.number, where, "house", old, x.lat / 1e5, x.lon / 1e5,
-                    score + (Names.house(x.number).equals(q.number) ? 30 : 20) - near(s.lat, s.lon, lat, lon) + near(x.lat, x.lon, lat, lon), less));
+                    score + (Names.house(x.number).equals(q.number) ? 30 : 20) - near(s.lat, s.lon, lat, lon) + near(x.lat, x.lon, lat, lon), less, 0));
         }
         if (q.number != null) return;
         for (int no : best(holding(OF_PLACE, w, tPlaces), tPlaces, lat, lon)) {
@@ -476,7 +480,7 @@ final class Find implements Closeable {
             if (p.kind.startsWith("place=") || p.kind.startsWith("natural=")) score += 4;
             String address = p.street < 0 ? "" : street(p.street).name;
             if (!p.number.isEmpty()) address = address.isEmpty() ? p.number : address + ", " + p.number;
-            hits.add(new Hit(p.name, town(p.town) + (address.isEmpty() ? "" : ", " + address), p.kind, "", p.lat / 1e5, p.lon / 1e5, score, less));
+            hits.add(new Hit(p.name, town(p.town) + (address.isEmpty() ? "" : ", " + address), p.kind, "", p.lat / 1e5, p.lon / 1e5, score, less, p.wikidata));
         }
     }
 

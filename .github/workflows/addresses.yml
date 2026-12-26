@@ -37,6 +37,7 @@ jobs:
           java -cp work/classes Build addresses/toy.tsv work/toy work/toy.out
           java -cp work/classes Answers work/toy.out addresses/toy.questions.tsv > work/toy.answers.txt
           diff addresses/toy.answers.txt work/toy.answers.txt
+          grep -v 'Велика область' work/toy.out/settlements.csv | diff addresses/toy.settlements.csv -
 
       - name: Maps
         run: addresses/maps.sh addresses/regions.tsv work/maps
@@ -71,4 +72,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add addresses.json
           git commit -m "Addresses $TAG"
+          git pull --rebase -q origin main
           git push

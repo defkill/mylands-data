@@ -49,9 +49,9 @@ java -cp classes Check out                                                    # 
 java -cp classes Find out/UA-12.mla 48.4647,35.0462 "Яворницького 50"         # look for one from there
 ```
 
-`toy.py` makes a small map with one of each thing the program treats apart; `toy.answers.txt` is what is to be found in it. After a change that is meant to
-find something else: `Answers <what Build made of toy.tsv> addresses/toy.questions.tsv > addresses/toy.answers.txt`, and read the difference. The app is
-checked against the same answers.
+`toy.py` makes a small map with one of each thing the program treats apart; `toy.answers.txt` is what is to be found in it, `toy.settlements.csv` its settlements but
+for the made-up region. After a change that is meant to find something else: `Answers <what Build made of toy.tsv> addresses/toy.questions.tsv > addresses/toy.answers.txt`,
+and read the difference. The app is checked against the same answers.
 
 | File | What it does |
 |---|---|
@@ -98,7 +98,7 @@ The same of the articles, taken from `https://github.com/defkill/mylands-data/re
 
 UTF-8, with a header: `name` in Ukrainian, `oblast`, `latitude`, `longitude`, `ru` — the name in Russian, only where it is not the same but for letters the two languages
 spell differently; where the map does not say it, learned from other names and in small letters, to be compared, not shown —, `old` — what else it is or was called, in either language, parted by `|` —, `kind` (0 city, 1 town,
-2 village, 3 hamlet), `raion`. Cities first, each kind by its people.
+2 village, 3 hamlet), `raion`, `wikidata` — its number there, `Q1899`, where the map says it. Cities first, each kind by its people.
 
 ## An .mla file
 
@@ -106,7 +106,7 @@ Numbers in the head are 4 bytes, the high one first. In everything else `u` is a
 more follow), `z` the same with a sign ((v << 1) ^ (v >> 63)), `s` a string: its length in bytes as `u`, then UTF-8. Coordinates are in 1/100 000 of a degree.
 
 ```
-"MLA1"
+"MLA2"
 length of the index as it lies, length of the index unpacked
 lengths of the five parts: T, S, H, P, W
 the parts
@@ -119,11 +119,11 @@ them are read.
 - **T**, settlements, by name: `s` name, `u` kind (as above), `z` latitude and `z` longitude less those of the one before (from 0 in each piece), `u` streets, `u` places,
   `u` district (1 is the first in the index, 0 none).
 - **S**, streets, those of the first settlement, then of the second and so on: `s` name (empty: houses of a settlement without streets), `s` what it was called before, `s` the part of
-  the town where the town has several of the name, `z`, `z` place less that of the settlement, `u` houses.
+  the town where the town has several of the name, `z`, `z` place less that of the settlement, `u` houses, `u` its number in Wikidata (1899 is Q1899; 0: the map does not say).
 - **H**, for each street its houses, by number: `u` number less the one before, doubled, plus 1 if something follows it; that something as `s` («а», «/2»); `z`, `z` place less the one before (the first:
   less the street's).
-- **P**, places, by settlement: `s` name, `u` kind (index), `u` settlement less that of the one before (from 0 in each piece), `z`, `z` place less that of the settlement, `u` street of
-  its address plus 1; 0: no address; else `s` number of the house.
+- **P**, places, by settlement: `s` name, `u` kind (index), `u` settlement less that of the one before (from 0 in each piece), `z`, `z` place less that of the settlement, `u` its number in
+  Wikidata (as of a street; it may be that of a whole chain of shops, or of what a monument is of), `u` street of its address plus 1; 0: no address; else `s` number of the house.
 - **W**, words, in order: `u` how many letters are the same as in the word before (none in the first of a piece), `s` the rest; then for settlements, for streets, for places: `u` how many
   have the word, and for each `u` its number less the one before. Words are compared as `Names.fold` makes them; a street is there under all of its words but «вулиця», in Ukrainian, in Russian and as
   it was called before; so is the part of the town.

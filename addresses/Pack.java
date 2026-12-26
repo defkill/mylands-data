@@ -5,7 +5,7 @@ import java.util.zip.Deflater;
 
 /** Writes the settlements of one region into its file. How the file is laid out is told in README.md. */
 final class Pack {
-    static final int MAGIC = 0x4D4C4131; // «MLA1»
+    static final int MAGIC = 0x4D4C4132; // «MLA2»
     /** Said in each file itself: whose the data are. */
     static final String CREDIT = "© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright";
 
@@ -138,6 +138,7 @@ final class Pack {
             b.z(unit(s.lat) - unit(s.town.lat));
             b.z(unit(s.lon) - unit(s.town.lon));
             b.u(s.houses.size());
+            b.u(s.wikidata);
             streets_.end();
             s.houses.sort(Comparator.comparingInt((Gather.House h) -> Names.number(h.number())).thenComparing(h -> Names.tail(h.number())).thenComparing(Gather.House::lat).thenComparing(Gather.House::lon));
             int had = 0;
@@ -174,6 +175,7 @@ final class Pack {
             before = t.no;
             b.z(unit(p.lat) - unit(t.lat));
             b.z(unit(p.lon) - unit(t.lon));
+            b.u(p.wikidata);
             if (p.street == null || p.number == null) b.u(0);
             else {
                 b.u(p.street.no + 1);

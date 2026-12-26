@@ -77,13 +77,14 @@ final class Build {
         List<Row> rows = new ArrayList<>();
         own.forEach((r, l) -> l.forEach(t -> rows.add(new Row(t, r.name))));
         rows.sort(Comparator.comparingInt((Row r) -> r.t.kind).thenComparing(r -> -r.t.people).thenComparing(r -> r.t.name).thenComparing(Row::region).thenComparing(r -> r.t.lat).thenComparing(r -> r.t.lon));
-        List<String> out = new ArrayList<>(List.of("name,oblast,latitude,longitude,ru,old,kind,raion"));
+        List<String> out = new ArrayList<>(List.of("name,oblast,latitude,longitude,ru,old,kind,raion,wikidata"));
         for (Row r : rows) {
             String ru = r.t.ru;
             if (ru.isEmpty()) ru = Objects.requireNonNullElse(learned.name(Names.words(r.t.name)), "");
             // Only where it says something the Ukrainian name does not.
             if (Names.fold(ru).equals(Names.fold(r.t.name))) ru = "";
-            out.add(String.join(",", r.t.name, r.region, coordinate(r.t.lat), coordinate(r.t.lon), ru, String.join("|", r.t.old), Integer.toString(r.t.kind), r.t.district));
+            out.add(String.join(",", r.t.name, r.region, coordinate(r.t.lat), coordinate(r.t.lon), ru, String.join("|", r.t.old), Integer.toString(r.t.kind), r.t.district,
+                    r.t.wikidata == 0 ? "" : "Q" + r.t.wikidata));
         }
         Files.write(f, out);
     }

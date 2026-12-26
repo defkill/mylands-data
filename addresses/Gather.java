@@ -10,7 +10,7 @@ final class Gather {
         String name, ru = "";
         /** Its name is said to be the Ukrainian one. */
         boolean uk;
-        int kind, lat, lon;
+        int kind, lat, lon, wikidata;
         long people;
         /** Which of [regions]; -1: beyond them. */
         int region = -1;
@@ -28,6 +28,7 @@ final class Gather {
     /** The roads and houses of one name in one settlement, wherever they lie in it. */
     static final class Raw {
         final Map<String, Integer> names = new HashMap<>(), rus = new HashMap<>(), olds = new HashMap<>(), oldRus = new HashMap<>();
+        /** Of each piece of a road: where it is, and its number in Wikidata. */
         final List<int[]> roads = new ArrayList<>();
         final List<House> houses = new ArrayList<>();
     }
@@ -38,14 +39,14 @@ final class Gather {
     static final class Street {
         /** [part]: which part of the town, where it has several streets of one name. */
         String name, ru = "", old = "", oldRu = "", part = "";
-        int lat, lon, no;
+        int lat, lon, no, wikidata;
         final List<House> houses = new ArrayList<>();
         Town town;
     }
 
     static final class Place {
         String name, ru = "", kind;
-        int lat, lon, no;
+        int lat, lon, no, wikidata;
         /** Its address, where it has one: a street of the town's and the number in it. */
         Street street;
         String number;
@@ -181,7 +182,7 @@ final class Gather {
             count(s.rus, t.ru());
             count(s.olds, t.old());
             count(s.oldRus, t.oldRu());
-            s.roads.add(new int[]{t.lat, t.lon});
+            s.roads.add(new int[]{t.lat, t.lon, t.wikidata()});
         }
         Set<Town> named = new HashSet<>();
         for (Town t : towns) if (!t.raw.isEmpty()) named.add(t);
@@ -249,6 +250,7 @@ final class Gather {
             if (w.name.isEmpty()) continue;
             w.ru = settled(t.ru());
             w.uk = t.t(Extract.UK) != null;
+            w.wikidata = t.wikidata();
             w.kind = KINDS.indexOf(t.t(Extract.PLACE));
             w.lat = t.lat;
             w.lon = t.lon;
@@ -282,6 +284,7 @@ final class Gather {
             } else {
                 also(in, name, ru, a.uk);
             }
+            if (in.wikidata == 0) in.wikidata = a.wikidata;
             in.areas.add(a);
             drawn.add(a, new Drawn(a, in));
         }
@@ -336,6 +339,7 @@ final class Gather {
         if (p.name.isEmpty()) return null;
         p.ru = clean(t.ru());
         p.kind = t.kind();
+        p.wikidata = t.wikidata();
         p.lat = t.lat;
         p.lon = t.lon;
         if (p.kind.startsWith("place=") && !p.kind.equals("place=locality") && !p.kind.equals("place=island"))
@@ -369,7 +373,7 @@ final class Gather {
         List<int[]> at = r.roads;
         if (at.isEmpty()) {
             at = new ArrayList<>();
-            for (House h : r.houses) at.add(new int[]{h.lat, h.lon});
+            for (House h : r.houses) at.add(new int[]{h.lat, h.lon, 0});
         }
         int[] of = key.isEmpty() ? new int[at.size()] : clusters(at);
         int n = 0;
@@ -384,11 +388,16 @@ final class Gather {
             s.oldRu = differs(most(r.oldRus), s.name);
             long la = 0, lo = 0;
             int k = 0;
+            Map<Integer, Integer> numbers = new HashMap<>();
             for (int i = 0; i < of.length; i++) if (of[i] == c) {
                 la += at.get(i)[0];
                 lo += at.get(i)[1];
+                if (at.get(i)[2] != 0) numbers.merge(at.get(i)[2], 1, Integer::sum);
                 k++;
             }
+            // One that less than half of its pieces have is of a bridge on the way, or of a street that was there before.
+            int number = most(numbers, 0);
+            if (numbers.getOrDefault(number, 0) * 2 >= k) s.wikidata = number;
             // The piece of it nearest to its middle: the middle itself may lie off the street.
             int mla = (int) (la / k), mlo = (int) (lo / k);
             double far = Double.MAX_VALUE;
@@ -465,7 +474,10 @@ final class Gather {
         return i;
     }
     static String most(Map<String, Integer> m) {
-        return m.entrySet().stream().max(Map.Entry.<String, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey())).map(Map.Entry::getKey).orElse("");
+        return most(m, "");
+    }
+    private static <K extends Comparable<K>> K most(Map<K, Integer> m, K none) {
+        return m.entrySet().stream().max(Map.Entry.<K, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey())).map(Map.Entry::getKey).orElse(none);
     }
 
     /** One place given several times — a stop on both sides of the road, a river in pieces, a point and an outline — once. */
@@ -484,6 +496,7 @@ final class Gather {
                     o.street = p.street;
                 }
                 if (o.ru.isEmpty()) o.ru = p.ru;
+                if (o.wikidata == 0) o.wikidata = p.wikidata;
                 had = true;
                 break;
             }
