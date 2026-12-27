@@ -106,7 +106,7 @@ final class Query {
                 // «10 літ. А»: a part of house 10 that few maps have.
                 gone[i] = gone[i + 1] = true;
             } else if (UNIT.contains(x.said) && beside(t, gone, i) >= 0) {
-                for (int j = beside(t, gone, i); j < n && (j <= i || t.get(j).before != ','); j++) gone[j] = true;
+                for (int j = beside(t, gone, i), end = unit(t, i); j < end; j++) gone[j] = true;
             } else if (AROUND.contains(x.said)) {
                 if (i > 0 && !t.get(i - 1).digits && x.before == ' ') gone[i - 1] = gone[i] = true;
                 else if (next != null && !next.digits && next.before != ',') gone[i] = gone[i + 1] = true;
@@ -208,7 +208,7 @@ final class Query {
 
     /**
      * For «ТЦ» or its like at [i], where what is said of it begins, when a number is its own and another, before it, the house's:
-     * «36, Нова Пошта, відділення 2», «36, ТЦ Глобус 2», «36 магазин 2»; −1: it may be what is looked for, or a name.
+     * «36, Нова Пошта, відділення 2», «36, ТЦ Глобус 2», «36 магазин 2», «36 Хрещатик, магазин 2»; −1: it may be what is looked for, or a name.
      */
     private static int beside(List<Token> t, boolean[] gone, int i) {
         int from = i, end = i + 1;
@@ -217,15 +217,44 @@ final class Query {
         boolean own = false;
         for (int j = i + 1; j < end; j++) own |= t.get(j).digits;
         if (!own) return -1;
-        // «Ринок 7, вул. Складська, магазин 2»: a street said here is where the house is.
-        for (int j = from; j < end; j++) if (Names.KINDS.containsKey(t.get(j).said) || HOUSE.contains(t.get(j).said)) return -1;
-        return housed(t, gone, from) ? from : housed(t, gone, i) ? i : -1;
+        // «36, магазин на вул. Складській 2»: a street said here is where the house is; «вул. Хрещатик 36 магазин 2»: its house before.
+        int street = -1;
+        for (int j = from; j < end; j++) if (Names.KINDS.containsKey(t.get(j).said) || HOUSE.contains(t.get(j).said)) street = j;
+        if (street >= i) return -1;
+        if (street >= 0) return housed(t, gone, street, i) ? i : -1;
+        return housed(t, gone, 0, from) || begun(t, gone, from) ? from : housed(t, gone, 0, i) ? i : -1;
     }
 
-    /** Whether a house's number stands before token [i], with a name before it and a comma, or [i], after: «Хрещатик 36 к. 2»; not «8 Березня». */
-    private static boolean housed(List<Token> t, boolean[] gone, int i) {
-        boolean named = false;
+    /** The token after what is said of «ТЦ» or its like at [i]: up to a comma, or to the settlement after its number: «ТЦ 2 Київ»; not «№ 2 Нової Пошти». */
+    private static int unit(List<Token> t, int i) {
+        int end = i + 1, last = -1;
+        while (end < t.size() && t.get(end).before != ',') {
+            if (t.get(end).digits) last = end;
+            end++;
+        }
+        int town = last + 1;
+        if (last < 0 || town >= end || t.get(town).before != ' ') return end;
+        boolean one = town + 1 == end && t.get(town).text.length() > 2;
+        return one || SETTLED.contains(t.get(town).said) && town + 1 < end ? town : end;
+    }
+
+    /** Whether what is before token [i] and its comma begins with a number and a name after it: «36 Хрещатик, …», «Київ, 8 Березня, …». */
+    private static boolean begun(List<Token> t, boolean[] gone, int i) {
+        if (i >= t.size() || t.get(i).before != ',') return false;
+        boolean number = false;
         for (int j = 0; j < i; j++) {
+            Token x = t.get(j);
+            if (j == 0 || x.before == ',') number = false;
+            if (x.digits && (j == 0 || x.before == ',' || gone[j - 1]) && x.text.length() <= 4) number = true;
+            else if (number && !gone[j] && !x.digits && x.text.length() > 2) return true;
+        }
+        return false;
+    }
+
+    /** Whether a house's number stands between tokens [first] and [i], with a name before it and a comma, or [i], after: «Хрещатик 36 к. 2»; not «8 Березня». */
+    private static boolean housed(List<Token> t, boolean[] gone, int first, int i) {
+        boolean named = false;
+        for (int j = first; j < i; j++) {
             if (gone[j]) continue;
             if (!t.get(j).digits) named = true;
             else if (named && t.get(j).text.length() <= 4 && !eighth(t, gone, j)) {
