@@ -40,6 +40,9 @@ final class Query {
             STOREY = Names.folded("поверх", "пов", "этаж", "эт"),
             // And these, when nothing follows: there is a «вулиця Під Дубом».
             FLOOR_LAST = Names.folded("під", "под", "кв", "квартира", "оф", "офіс", "офис"),
+            // What there may be several of at one address, each with a number of its own: «Хрещатик 36, ТЦ 2», «36, поштомат № 1234».
+            UNIT = Names.folded("тц", "трц", "тк", "бц", "магазин", "маг", "бутік", "бутик", "павільйон", "павильон", "кіоск", "киоск", "відділення", "отделение", "відд",
+                    "отд", "поштомат", "почтомат", "склад", "гараж", "бокс", "ангар", "контейнер", "ряд", "місце", "место", "каса", "касса"),
             LETTER = Names.folded("літера", "літ", "литера", "лит"),
             HOUSE = Names.folded("буд", "будинок", "будинку", "д", "дом", "house"),
             PART = Names.folded("корпус", "корп", "к"),
@@ -59,12 +62,12 @@ final class Query {
     static {
         for (String l : List.of("вул vul vulica ul street str st", "пров prov per lane ln", "просп prosp pr avenue ave av", "бульв bulv bul boulevard blvd", "пл pl square sq",
                 "шосе highway hwy", "узвіз descent", "наб nab embankment", "дорога road rd", "алея alley", "квартал quarter", "мкр mkr microdistrict",
-                "кв kv apt apartment flat", "оф office", "під'їзд entrance", "поверх floor pov", "кімн room", "літ lit", "буд bud dom d building bldg", "корп korp", "к k",
+                "кв kv apt apartment flat", "оф office", "під'їзд entrance", "поверх floor pov", "кімн room", "тц mall tc tts", "трц trc trts", "магазин shop store", "павільйон pavilion", "літ lit", "буд bud dom d building bldg", "корп korp", "к k",
                 "область obl region", "район district", "м m", "с s", "смт smt", "Україна Ukraine")) {
             String[] w = l.split(" ");
             for (int i = 1; i < w.length; i++) SAID.put(Names.fold(w[i]), Names.fold(w[0]));
         }
-        for (Set<String> l : List.of(Names.KINDS.keySet(), FLAT, LETTER, HOUSE, PART, AROUND, SETTLED, COUNTRY)) for (String w : l) if (w.length() > 3 && !Latin.is(w)) KNOWN.add(w);
+        for (Set<String> l : List.of(Names.KINDS.keySet(), FLAT, UNIT, LETTER, HOUSE, PART, AROUND, SETTLED, COUNTRY)) for (String w : l) if (w.length() > 3 && !Latin.is(w)) KNOWN.add(w);
     }
     /** [w] in our letters, where it is one of those words. */
     static String said(String w) {
@@ -102,6 +105,8 @@ final class Query {
             } else if (i > 0 && LETTER.contains(x.said) && next != null && next.text.length() == 1) {
                 // «10 літ. А»: a part of house 10 that few maps have.
                 gone[i] = gone[i + 1] = true;
+            } else if (UNIT.contains(x.said) && beside(t, gone, i) >= 0) {
+                for (int j = beside(t, gone, i); j < n && (j <= i || t.get(j).before != ','); j++) gone[j] = true;
             } else if (AROUND.contains(x.said)) {
                 if (i > 0 && !t.get(i - 1).digits && x.before == ' ') gone[i - 1] = gone[i] = true;
                 else if (next != null && !next.digits && next.before != ',') gone[i] = gone[i + 1] = true;
@@ -199,6 +204,37 @@ final class Query {
     /** Whether a number follows the word at [i]: «поверх 2». */
     private static boolean numbered(List<Token> t, int i) {
         return i + 1 < t.size() && t.get(i + 1).digits && t.get(i + 1).before != ',';
+    }
+
+    /**
+     * For «ТЦ» or its like at [i], where what is said of it begins, when a number is its own and another, before it, the house's:
+     * «36, Нова Пошта, відділення 2», «36, ТЦ Глобус 2», «36 магазин 2»; −1: it may be what is looked for, or a name.
+     */
+    private static int beside(List<Token> t, boolean[] gone, int i) {
+        int from = i, end = i + 1;
+        while (from > 0 && t.get(from).before != ',') from--;
+        while (end < t.size() && t.get(end).before != ',') end++;
+        boolean own = false;
+        for (int j = i + 1; j < end; j++) own |= t.get(j).digits;
+        if (!own) return -1;
+        // «Ринок 7, вул. Складська, магазин 2»: a street said here is where the house is.
+        for (int j = from; j < end; j++) if (Names.KINDS.containsKey(t.get(j).said) || HOUSE.contains(t.get(j).said)) return -1;
+        return housed(t, gone, from) ? from : housed(t, gone, i) ? i : -1;
+    }
+
+    /** Whether a house's number stands before token [i], with a name before it and a comma, or [i], after: «Хрещатик 36 к. 2»; not «8 Березня». */
+    private static boolean housed(List<Token> t, boolean[] gone, int i) {
+        boolean named = false;
+        for (int j = 0; j < i; j++) {
+            if (gone[j]) continue;
+            if (!t.get(j).digits) named = true;
+            else if (named && t.get(j).text.length() <= 4 && !eighth(t, gone, j)) {
+                int end = house(t, j, new StringBuilder());
+                while (end < i && gone[end] && t.get(end).before != ',') end++;
+                if (end >= i || t.get(end).before == ',') return true;
+            }
+        }
+        return false;
     }
 
     /** Whether token [i] is still of the house's number begun at [at]: «12/3», «12-14», «12 к 2». */
