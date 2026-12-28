@@ -82,7 +82,7 @@ final class Pack {
     }
 
     /** What is in a file, for the list. */
-    record Told(String code, String name, String date, int settlements, int streets, int houses, int places) {}
+    record Told(String code, String name, String date, int settlements, int streets, int houses, int places, int told) {}
 
     private static List<String> sought(String name) {
         return Names.sought(Names.words(name));
@@ -113,7 +113,7 @@ final class Pack {
 
     static Told write(File f, String code, String region, String date, List<Gather.Town> towns, Russian ofTowns, Russian ofStreets) throws IOException {
         towns.sort(Comparator.comparing((Gather.Town t) -> Names.fold(t.name)).thenComparing(t -> t.lat).thenComparing(t -> t.lon));
-        Pieces towns_ = new Pieces(16384), streets_ = new Pieces(16384), houses_ = new Pieces(16384), places_ = new Pieces(16384), words_ = new Pieces(8192);
+        Pieces towns_ = new Pieces(16384), streets_ = new Pieces(16384), houses_ = new Pieces(16384), places_ = new Pieces(16384), words_ = new Pieces(8192), told_ = new Pieces(16384);
         List<Gather.Street> streets = new ArrayList<>();
         int places = 0, houses = 0;
         Map<String, Integer> districts = new LinkedHashMap<>();
@@ -183,7 +183,8 @@ final class Pack {
         streets_.flush();
         houses_.flush();
         Map<String, Integer> kinds = new LinkedHashMap<>();
-        int before = 0;
+        int before = 0, told = 0, lastTold = 0;
+        Buf firstTold = new Buf();
         for (Gather.Town t : towns) for (Gather.Place p : t.places) {
             if (places_.starts()) before = 0;
             Buf b = places_.buf;
@@ -200,12 +201,28 @@ final class Pack {
                 b.s(p.number);
             }
             places_.end();
+            if (p.isTold()) {
+                Buf d = told_.buf;
+                if (told_.starts()) {
+                    lastTold = 0;
+                    firstTold.u(p.no);
+                }
+                d.u(p.no - lastTold);
+                lastTold = p.no;
+                int has = 0;
+                for (int i = 0; i < p.told.length; i++) if (!p.told[i].isEmpty()) has |= 1 << i;
+                d.u(has);
+                for (String s : p.told) if (!s.isEmpty()) d.s(s);
+                told_.end();
+                told++;
+            }
             Set<String> to = new LinkedHashSet<>(Names.words(p.name));
             to.addAll(Names.words(p.ru));
             to.addAll(english(p.en, to));
             for (String w : to) list(words, w, 2).add(p.no);
         }
         places_.flush();
+        told_.flush();
         // Every word there is, and where it stands: settlements, streets, places.
         Buf firsts = new Buf();
         String had = "";
@@ -244,6 +261,10 @@ final class Pack {
             for (String k : l.keySet()) index.s(k);
         }
         for (String s : List.of(code, region, date, CREDIT)) index.s(s);
+        // What was not there at first is after all that was: who does not know of it does not come to it.
+        index.u(told_.count);
+        index.raw(told_.index.b, told_.index.n);
+        index.raw(firstTold.b, firstTold.n);
         byte[] z = index.squeezed();
         try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(f)))) {
             o.writeInt(MAGIC);
@@ -252,8 +273,9 @@ final class Pack {
             for (Pieces p : all) o.writeInt(p.out.size());
             for (Pieces p : all) p.out.writeTo(o);
             o.write(z);
+            told_.out.writeTo(o);
         }
-        return new Told(code, region, date, towns.size(), streets.size(), houses, places);
+        return new Told(code, region, date, towns.size(), streets.size(), houses, places, told);
     }
 
     @SuppressWarnings("unchecked") private static List<Integer> list(TreeMap<String, List<Integer>[]> m, String w, int i) {

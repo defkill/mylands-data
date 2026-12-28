@@ -53,21 +53,21 @@ final class Build {
                 }
             }
         }
-        List<String> counts = new ArrayList<>(List.of("code\tdate\tbytes\tsettlements\tstreets\thouses\tplaces")), samples = new ArrayList<>();
-        long[] all = new long[5];
+        List<String> counts = new ArrayList<>(List.of("code\tdate\tbytes\tsettlements\tstreets\thouses\tplaces\ttold")), samples = new ArrayList<>();
+        long[] all = new long[6];
         for (Map.Entry<Region, List<Gather.Town>> e : own.entrySet()) {
             Region r = e.getKey();
             Path f = out.resolve(r.code + ".mla");
             sample(samples, r.code, e.getValue(), 400);
             Pack.Told t = Pack.write(f.toFile(), r.code, r.name, r.date, e.getValue(), towns, streets);
-            long[] n = {Files.size(f), t.settlements(), t.streets(), t.houses(), t.places()};
-            counts.add(r.code + "\t" + r.date + "\t" + n[0] + "\t" + n[1] + "\t" + n[2] + "\t" + n[3] + "\t" + n[4]);
-            for (int i = 0; i < 5; i++) all[i] += n[i];
+            long[] n = {Files.size(f), t.settlements(), t.streets(), t.houses(), t.places(), t.told()};
+            counts.add(r.code + "\t" + r.date + "\t" + n[0] + "\t" + n[1] + "\t" + n[2] + "\t" + n[3] + "\t" + n[4] + "\t" + n[5]);
+            for (int i = 0; i < 6; i++) all[i] += n[i];
         }
         Files.write(out.resolve("counts.tsv"), counts);
         Files.write(out.resolve("samples.tsv"), samples);
         settlements(out.resolve("settlements.csv"), own, towns);
-        System.out.printf("%d files, %,d KB: settlements %,d, streets %,d, houses %,d, places %,d; %.0f s%n", own.size(), all[0] >> 10, all[1], all[2], all[3], all[4],
+        System.out.printf("%d files, %,d KB: settlements %,d, streets %,d, houses %,d, places %,d, %,d of them with more than a name; %.0f s%n", own.size(), all[0] >> 10, all[1], all[2], all[3], all[4], all[5],
                 (System.nanoTime() - t0) / 1e9);
     }
 

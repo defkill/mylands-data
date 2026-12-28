@@ -93,7 +93,8 @@ road('вулиця Зелена', (48.45, 35.05), (48.451, 35.051), (48.452, 35.
 way(line((48.451, 35.06), (48.452, 35.06)), highway='footway')
 # One house as an outline, and once more as a shop in it; two numbers of one house; a house of several outlines; numbers with letters.
 way(box(48.4511, 35.0509), building='yes', addr__housenumber='12', addr__street='вулиця Зелена')
-house(48.45115, 35.05095, '12', 'вулиця Зелена', shop='bakery', name='Хліб')
+house(48.45115, 35.05095, '12', 'вулиця Зелена', shop='bakery', name='Хліб', opening_hours='Mo-Fr 08:00-18:00; Sa 09:00-14:00', phone='+380 44 111 22 33;+380 44 111 22 34',
+      contact__phone='+380 44 111 22 33', website='https://bread.example/', url='https://list.example/7', check_date__opening_hours='2026-10-01', check_date='2024-01-01')
 house(48.4520, 35.0523, '14а', 'Зелена вулиця')
 way(box(48.4530, 35.0530), building='yes', addr__housenumber='16;18', addr__street='вулиця Зелена')
 relation([(way(box(48.4540, 35.0540)), 'outer'), (way(box(48.45405, 35.05405, .00002)), 'inner')], type='multipolygon', building='yes', addr__housenumber='20/2', addr__street='вулиця Зелена')
@@ -125,11 +126,15 @@ house(48.4480, 35.0480, '2', '2-й Зелений провулок')
 road('проспект Івана Франка', (48.442, 35.042), (48.443, 35.043), old_name='проспект Мира')
 house(48.4421, 35.0421, '50', 'проспект Івана Франка')
 road('вулиця Мирна', (48.444, 35.044), (48.445, 35.045), name__ru='улица Мирная')
-house(48.4441, 35.0441, '2', 'вулиця Мирна', amenity='pharmacy', name='Аптека «Добра»', name__ru='Аптека «Добрая»')
+house(48.4441, 35.0441, '2', 'вулиця Мирна', amenity='pharmacy', name='Аптека «Добра»', name__ru='Аптека «Добрая»', opening_hours='24/7', contact__mobile='050 111 22 33', url='list.example/apteka')
 # Its name begins as «entrance 2» does.
 road('вулиця Під Дубом', (48.447, 35.060), (48.4471, 35.0601))
 house(48.4470, 35.0600, '2', 'вулиця Під Дубом')
-node(48.4550, 35.0550, tourism='museum', name='Музей міста', name__ru='Музей города', name__en='City Museum')
+node(48.4550, 35.0550, tourism='museum', name='Музей міста', name__ru='Музей города', name__en='City Museum', opening_hours='Tu-Su 10:00-17:00; Mo off')
+# Two of one name side by side are one: what is told of it is all from one of them, the first of which anything is told. A day alone is nothing told.
+node(48.4570, 35.0570, amenity='cafe', name='Затишок', check_date='2026-11-11')
+node(48.4571, 35.0571, amenity='cafe', name='Затишок', opening_hours='Mo-Su 09:00-22:00')
+node(48.4572, 35.0572, amenity='cafe', name='Затишок', opening_hours='Mo-Su 10:00-20:00', phone='+380441112255')
 node(48.4560, 35.0560, highway='bus_stop', public_transport='platform', name='Музей')
 node(48.4561, 35.0562, highway='bus_stop', public_transport='platform', name='Музей', wikidata='Q9102')
 # Which thing of Wikidata's it is: said of the whole river, not of its pieces; of a street, not of the library in it; of one piece of
@@ -174,6 +179,12 @@ s, w, n, e = 46.0, 31.0, 47.0, 32.0
 relation([(square(s, w, n, e), 'outer')], type='boundary', boundary='administrative', admin_level='4', name='Велика область', ISO3166_2='UA-97')
 syllables = 'ба ве гі ду ка ло мо на пе ри са ту фа хо це ча ша ще ки ля ня рі се зу жо вал дор мир гор лис бір вер сон'.split()
 def word(k): return ''.join(z.choice(syllables) for _ in range(k)).capitalize()
+# What is told of them, by a chance of its own: the names are to stay as they were.
+y2 = random.Random(6)
+def told():
+    a, b, n = y2.randint(6, 11), y2.randint(16, 23), y2.randint(1000000, 9999999)
+    all = {'opening_hours': f'Mo-Fr {a:02}:00-{b}:30; Sa,Su {a + 1:02}:00-15:00', 'phone': f'+38044{n}', 'website': f'https://a{n}.example/', 'check_date': f'2026-0{y2.randint(1, 9)}'}
+    return {k: v for k, v in all.items() if y2.random() < .5}
 for i in range(700):
     la, lo = s + .02 + .96 * (i // 27) / 26, w + .02 + .96 * (i % 27) / 27
     town = word(2) + z.choice(['ка', 'не', 'ів', 'ове'])
@@ -184,7 +195,7 @@ for i in range(700):
         while '{}' in street: street = street.replace('{}', word(z.choice([2, 3])) + 'а', 1)
         road(street, (y, x), (y + .0005, x + .0005))
         for k in range(z.randint(0, 9)): house(y + .0001 * k, x + .0002, str(z.randint(1, 60)) + z.choice(['', '', '', 'а', '-Б', '/2', ' к3']), street)
-    for j in range(2): node(la + z.uniform(-.004, .004), lo + z.uniform(-.004, .004), name=word(2) + ' ' + word(2).lower(), **z.choice([{'shop': 'convenience'}, {'amenity': 'cafe'}, {'natural': 'spring'}, {'place': 'locality'}]))
+    for j in range(2): node(la + z.uniform(-.004, .004), lo + z.uniform(-.004, .004), name=word(2) + ' ' + word(2).lower(), **z.choice([{'shop': 'convenience'}, {'amenity': 'cafe'}, {'natural': 'spring'}, {'place': 'locality'}]), **told())
 
 with open(sys.argv[1], 'wb') as o:
     o.write(blob('OSMHeader', field(4, b'OsmSchema-V0.6') + field(4, b'DenseNodes') + number(32, 1766620800)))   # 25.12.2025

@@ -2,14 +2,14 @@
 
 Данные о местах Украины, с которыми приложение MyLands работает без интернета:
 
-- **адреса** — улицы, дома и места из OpenStreetMap. © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), лицензия
+- **адреса** — улицы, дома и места из OpenStreetMap, у мест — часы работы, телефон и сайт, если они там записаны. © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), лицензия
   [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/);
 - **статьи** — начала статей Википедии о местах, на украинском, русском и английском. © авторы Википедии, лицензия
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ru).
 
 Подробнее о лицензиях — в [LICENSE](LICENSE).
 
-*Addresses of Ukraine from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0) and the beginnings of Wikipedia's articles about its places
+*Addresses of Ukraine and the hours of its places from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0) and the beginnings of Wikipedia's articles about its places
 (by Wikipedia contributors, CC BY-SA 4.0), made to be used offline by the MyLands app. How the files are laid out is told below, in English.*
 
 ## Что здесь
@@ -27,7 +27,7 @@
 что было в прошлом: граница области, сломанная на карте, уносит с собой всю область. Тогда остаётся прошлый выпуск, а опубликовать новый можно
 только руками: Actions → Addresses → Run workflow, с галочкой.
 
-Ошибка в адресе или названии исправляется в самом [OpenStreetMap](https://www.openstreetmap.org/): поправка попадёт сюда со следующим выпуском.
+Ошибка в адресе, названии или часах работы исправляется в самом [OpenStreetMap](https://www.openstreetmap.org/): поправка попадёт сюда со следующим выпуском.
 
 ### Статьи
 
@@ -88,7 +88,8 @@ python3 articles/read.py files/UA-07.mlw 50.7387,25.3233 500                   #
 ## addresses.json
 
 `format` (1), `date`, `attribution`, `license`, `base` — where the files of this release are —, and for each of `regions`: `code` (ISO 3166-2), `names` by language,
-`file`, `bytes`, `sha256`, `date` — of the map it was made from —, and how many `settlements`, `streets`, `houses` and `places` it holds. A phone takes it from
+`file`, `bytes`, `sha256`, `date` — of the map it was made from —, and how many `settlements`, `streets`, `houses` and `places` it holds, and of how many places more is `told` than
+a name. A phone takes it from
 `https://github.com/defkill/mylands-data/releases/latest/download/addresses.json`. Should the files ever be laid out otherwise, their list will have another name: this one
 stays as it is.
 
@@ -114,6 +115,7 @@ length of the index as it lies, length of the index unpacked
 lengths of the five parts: T, S, H, P, W
 the parts
 the index, deflated (raw, no header)
+the sixth part, D
 ```
 
 Each part is records one after another, cut into pieces of 8–16 KB, each deflated apart; a record never crosses from one piece to the next. To find an address only a few of
@@ -130,8 +132,12 @@ them are read.
 - **W**, words, in order: `u` how many letters are the same as in the word before (none in the first of a piece), `s` the rest; then for settlements, for streets, for places: `u` how many
   have the word, and for each `u` its number less the one before. Words are compared as `Names.fold` makes them; a street is there under all of its words but «вулиця», in Ukrainian, in Russian and as
   it was called before; so is the part of the town. Of its English name the words are there that cannot be read as any of those: «independence» for майдан Незалежності.
-- **Index**: for each part `u` pieces, and for each piece `u` length as it lies, `u` unpacked, `u` records; the first word of each piece of W; `u` kinds of places and their names
-  (`amenity=cafe`), `u` districts and theirs; `s` code, `s` region, `s` date of the map, `s` whose data these are.
+- **D**, what the map tells of places besides their names, only those of which it does: `u` number of the place less that of the one before (from 0 in each piece), `u` what is told, a bit for each thing, and
+  each of them as `s`: 1 its hours (`opening_hours`, as the map has them), 2 its phones, parted by `; `, 4 its own site, 8 a link, where it gives no site of its own, 16 the day the map says it was last looked at.
+  Further bits, should there be any, are of strings too. The files made before 2026-12-28 have no such part, and it lies where a program that does not know of it does not look.
+- **Index**: for each part but D `u` pieces, and for each piece `u` length as it lies, `u` unpacked, `u` records; the first word of each piece of W; `u` kinds of places and their names
+  (`amenity=cafe`), `u` districts and theirs; `s` code, `s` region, `s` date of the map, `s` whose data these are; then, where there is D, its pieces as those of the
+  others, and for each `u` the first place in it.
 
 ## An .mlw file
 

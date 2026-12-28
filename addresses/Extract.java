@@ -9,7 +9,8 @@ final class Extract {
     static final String[] KEYS = {"name", "name:uk", "name:ru", "old_name", "old_name:uk", "old_name:ru", "highway", "place", "addr:housenumber",
             "addr:street", "addr:place", "addr:city", "boundary", "admin_level", "amenity", "shop", "tourism", "historic", "leisure", "office",
             "railway", "public_transport", "natural", "craft", "healthcare", "man_made", "aeroway", "waterway", "type", "population", "ISO3166-2",
-            "water", "wikidata", "name:en"};
+            "water", "wikidata", "name:en", "opening_hours", "phone", "contact:phone", "mobile", "contact:mobile", "website", "contact:website", "url",
+            "check_date:opening_hours", "opening_hours:check_date", "check_date", "survey:date"};
     static final Map<String, Integer> KEY = new HashMap<>();
     static {
         for (int i = 0; i < KEYS.length; i++) KEY.put(KEYS[i], i);
@@ -20,7 +21,10 @@ final class Extract {
     static final int NAME = k("name"), UK = k("name:uk"), RU = k("name:ru"), OLD = k("old_name"), OLD_UK = k("old_name:uk"), OLD_RU = k("old_name:ru"),
             HIGHWAY = k("highway"), RAILWAY = k("railway"), PLACE = k("place"), NUMBER = k("addr:housenumber"), STREET = k("addr:street"), APLACE = k("addr:place"),
             CITY = k("addr:city"), BOUNDARY = k("boundary"), LEVEL = k("admin_level"), TYPE = k("type"), POPULATION = k("population"),
-            ISO = k("ISO3166-2"), WATERWAY = k("waterway"), WIKIDATA = k("wikidata"), EN = k("name:en");
+            ISO = k("ISO3166-2"), WATERWAY = k("waterway"), WIKIDATA = k("wikidata"), EN = k("name:en"), HOURS = k("opening_hours");
+    /** Where each thing told of a place is said, the first that is there; of phones, all that are. */
+    static final int[] PHONES = {k("phone"), k("contact:phone"), k("mobile"), k("contact:mobile")}, SITE = {k("website"), k("contact:website")}, LINK = {k("url")},
+            CHECKED = {k("check_date:opening_hours"), k("opening_hours:check_date"), k("check_date"), k("survey:date")};
 
     /** Kinds of a named place, the first that is there. */
     static final int[] KIND = {k("amenity"), k("shop"), k("tourism"), k("historic"), k("healthcare"), k("office"), k("craft"),
@@ -64,6 +68,20 @@ final class Extract {
         }
         String oldRu() {
             return tags[OLD_RU] != null ? tags[OLD_RU] : "";
+        }
+        /** What the map tells of the place besides its name: when it is open, its phones, its own site, else a link, when that was last looked at. "": it does not. */
+        String[] told() {
+            Set<String> phones = new LinkedHashSet<>();
+            for (int k : PHONES) if (tags[k] != null) for (String p : tags[k].split("[;,]")) if (!p.isBlank()) phones.add(p.strip());
+            String site = first(SITE);
+            String[] out = {first(new int[] {HOURS}), String.join("; ", phones), site, site.isEmpty() ? first(LINK) : "", first(CHECKED)};
+            // The day alone, of a place nothing else is told of, says nothing.
+            if (out[0].isEmpty() && out[1].isEmpty() && out[2].isEmpty() && out[3].isEmpty()) out[4] = "";
+            return out;
+        }
+        private String first(int[] of) {
+            for (int k : of) if (tags[k] != null && !tags[k].isBlank()) return tags[k].strip();
+            return "";
         }
         /** Which thing of Wikidata's it is; 0: the map does not say. */
         int wikidata() {
@@ -166,7 +184,7 @@ final class Extract {
     static byte[] keys(Pbf.Block b) {
         byte[] out = new byte[b.sAt.length];
         Arrays.fill(out, (byte) -1);
-        for (int i = 0; i < out.length; i++) if (b.sLen[i] >= 4 && b.sLen[i] <= 16) {
+        for (int i = 0; i < out.length; i++) if (b.sLen[i] >= 3 && b.sLen[i] <= 24) {
             Integer k = KEY.get(b.s(i));
             if (k != null) out[i] = (byte) (int) k;
         }

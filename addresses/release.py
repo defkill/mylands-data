@@ -7,7 +7,7 @@ import csv, hashlib, json, math, pathlib, sys
 LANGUAGES = ['uk', 'ru', 'en', 'de', 'es', 'fr', 'hi', 'ja', 'zh']
 REPOSITORY = 'https://github.com/defkill/mylands-data'
 # How much of each thing must still be there, of what was.
-LEAST = {'settlements': .97, 'streets': .95, 'houses': .95, 'places': .90}
+LEAST = {'settlements': .97, 'streets': .95, 'houses': .95, 'places': .90, 'told': .80}
 
 regions, out, last, tag = sys.argv[1], pathlib.Path(sys.argv[2]), sys.argv[3], sys.argv[4]
 accept = '--accept' in sys.argv[5:]
@@ -25,8 +25,8 @@ for c in csv.DictReader(open(out / 'counts.tsv', encoding='utf-8'), delimiter='\
     if len(names[code]) != len(LANGUAGES): wrong.append(f'{code}: {len(names[code])} names, not {len(LANGUAGES)}')
     listed.append(r)
     for k, least in LEAST.items():
-        if was and r[k] < was[k] * least: wrong.append(f'{code}: {k} {was[k]} → {r[k]}')
-    told = lambda k: f'{r[k]:,}'.replace(',', ' ') + (f' ({r[k] - was[k]:+d})' if was and r[k] != was[k] else '')
+        if was and k in was and r[k] < was[k] * least: wrong.append(f'{code}: {k} {was[k]} → {r[k]}')
+    told = lambda k: f'{r[k]:,}'.replace(',', ' ') + (f' ({r[k] - was[k]:+d})' if was and k in was and r[k] != was[k] else '')
     rows.append(f'| {code} | {names[code][0]} | {c["date"]} | {len(data) / 1e6:.2f} | ' + ' | '.join(told(k) for k in LEAST) + ' |')
 wrong += [f'{code}: no longer there' for code in before]
 if len(listed) != len(names): wrong.append(f'{len(listed)} regions of {len(names)}')
@@ -47,8 +47,8 @@ total = lambda k: f'{sum(r[k] for r in listed):,}'.replace(',', ' ')
 (out / 'notes.md').write_text('\n'.join([
     'Адреса Украины из OpenStreetMap для поиска без сети. © участники OpenStreetMap, лицензия [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).',
     '', 'Addresses of Ukraine from OpenStreetMap, to be looked up offline. © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).', '',
-    f'Всего: {sum(r["bytes"] for r in listed) / 1e6:.1f} МБ, населённых пунктов {total("settlements")}, улиц {total("streets")}, домов {total("houses")}, мест {total("places")}.', '',
-    '| Код | Область | Карта от | МБ | Населённых пунктов | Улиц | Домов | Мест |', '|---|---|---|---|---|---|---|---|', *rows, '']), encoding='utf-8')
+    f'Всего: {sum(r["bytes"] for r in listed) / 1e6:.1f} МБ, населённых пунктов {total("settlements")}, улиц {total("streets")}, домов {total("houses")}, мест {total("places")}, часы работы, телефон или сайт — у {total("told")}.', '',
+    '| Код | Область | Карта от | МБ | Населённых пунктов | Улиц | Домов | Мест | С часами, телефоном или сайтом |', '|---|---|---|---|---|---|---|---|---|', *rows, '']), encoding='utf-8')
 print('\n'.join(rows))
 if wrong:
     print('\nMuch has changed:\n' + '\n'.join(wrong))

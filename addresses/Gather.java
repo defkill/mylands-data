@@ -47,6 +47,12 @@ final class Gather {
     static final class Place {
         String name, ru = "", en = "", kind;
         int lat, lon, no, wikidata;
+        /** What is told of it, as [Extract.Thing.told]. */
+        String[] told = {};
+        boolean isTold() {
+            for (String s : told) if (!s.isEmpty()) return true;
+            return false;
+        }
         /** Its address, where it has one: a street of the town's and the number in it. */
         Street street;
         String number;
@@ -343,6 +349,7 @@ final class Gather {
         p.en = clean(t.en());
         p.kind = t.kind();
         p.wikidata = t.wikidata();
+        p.told = t.told();
         p.lat = t.lat;
         p.lon = t.lon;
         if (p.kind.startsWith("place=") && !p.kind.equals("place=locality") && !p.kind.equals("place=island"))
@@ -502,6 +509,8 @@ final class Gather {
                 if (o.ru.isEmpty()) o.ru = p.ru;
                 if (o.en.isEmpty()) o.en = p.en;
                 if (o.wikidata == 0) o.wikidata = p.wikidata;
+                // All from one of them: the hours of one and the phone of the other may be of two shops.
+                if (!o.isTold()) o.told = p.told;
                 had = true;
                 break;
             }

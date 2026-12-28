@@ -8,14 +8,16 @@ import java.util.zip.*;
  * in its own language; what this finds is what the app is checked against.
  */
 final class Find implements Closeable {
-    static final int TOWNS = 0, STREETS = 1, HOUSES = 2, PLACES = 3, WORDS = 4;
+    static final int TOWNS = 0, STREETS = 1, HOUSES = 2, PLACES = 3, WORDS = 4, TOLD = 5;
     /** What a word may be of, besides a settlement (0). */
     private static final int OF_STREET = 1, OF_PLACE = 2;
     private final RandomAccessFile f;
-    private final long[][] at = new long[5][];
-    private final int[][] packed = new int[5][], raw = new int[5][];
+    private final long[][] at = new long[6][];
+    private final int[][] packed = new int[6][], raw = new int[6][];
     /** For each piece its first record; one more at the end: how many there are. */
-    final int[][] from = new int[5][];
+    final int[][] from = new int[6][];
+    /** For each piece of what is told of places, the first place in it. */
+    private int[] firstTold = {};
     private final String[] firsts, kinds, districts;
     final String code, region, date, credit;
     final String[] town;
@@ -99,21 +101,7 @@ final class Find implements Closeable {
         byte[] z = new byte[zn];
         f.readFully(z);
         In in = new In(unpack(z, n));
-        for (int i = 0; i < 5; i++) {
-            int c = in.u();
-            at[i] = new long[c];
-            packed[i] = new int[c];
-            raw[i] = new int[c];
-            from[i] = new int[c + 1];
-            long q = start[i];
-            for (int j = 0; j < c; j++) {
-                packed[i][j] = in.u();
-                raw[i][j] = in.u();
-                from[i][j + 1] = from[i][j] + in.u();
-                at[i][j] = q;
-                q += packed[i][j];
-            }
-        }
+        for (int i = 0; i < 5; i++) pieces(in, i, start[i]);
         firsts = new String[at[WORDS].length];
         for (int i = 0; i < firsts.length; i++) firsts[i] = in.s();
         kinds = new String[in.u()];
@@ -125,6 +113,12 @@ final class Find implements Closeable {
         region = in.s();
         date = in.s();
         credit = in.s();
+        // The files made before 2026-12-28 have nothing after that.
+        if (in.more()) {
+            pieces(in, TOLD, p + zn);
+            firstTold = new int[at[TOLD].length];
+            for (int i = 0; i < firstTold.length; i++) firstTold[i] = in.u();
+        }
         int c = from[TOWNS][at[TOWNS].length];
         town = new String[c];
         tKind = new int[c];
@@ -146,6 +140,20 @@ final class Find implements Closeable {
                 tDistrict[k] = t.u();
                 k++;
             }
+        }
+    }
+    private void pieces(In in, int what, long start) {
+        int c = in.u();
+        at[what] = new long[c];
+        packed[what] = new int[c];
+        raw[what] = new int[c];
+        from[what] = new int[c + 1];
+        for (int j = 0; j < c; j++) {
+            packed[what][j] = in.u();
+            raw[what][j] = in.u();
+            from[what][j + 1] = from[what][j] + in.u();
+            at[what][j] = start;
+            start += packed[what][j];
         }
     }
     public void close() throws IOException {
@@ -368,6 +376,27 @@ final class Find implements Closeable {
         return new Place(name, kind, t, la, lo, wikidata, s - 1, s == 0 ? "" : in.s());
     }
 
+    /** What is told of a place: its hours, phones, own site, a link, the day that was last looked at; null: nothing. */
+    String[] told(int place) throws IOException {
+        int p = Arrays.binarySearch(firstTold, place);
+        if (p < 0) p = -p - 2;
+        if (p < 0) return null;
+        In in = new In(piece(TOLD, p));
+        for (int no = 0; in.more(); ) {
+            no += in.u();
+            int has = in.u();
+            if (no > place) return null;
+            String[] out = {"", "", "", "", ""};
+            // More may be told one day: each thing is a string.
+            for (int i = 0; has >> i != 0; i++) if ((has >> i & 1) == 1) {
+                String s = in.s();
+                if (i < out.length) out[i] = s;
+            }
+            if (no == place) return out;
+        }
+        return null;
+    }
+
     // --- looking
 
     /**
@@ -376,7 +405,11 @@ final class Find implements Closeable {
      * [old]: what the street was called, when that is what was typed; [less]: not all that was typed is there; [wikidata]: the
      * number there of the street or the place, 0: not known, or a house.
      */
-    record Hit(String what, String where, String note, String old, double lat, double lon, double score, boolean less, int wikidata) {}
+    record Hit(String what, String where, String note, String old, double lat, double lon, double score, boolean less, int wikidata, String[] told) {
+        Hit(String what, String where, String note, String old, double lat, double lon, double score, boolean less, int wikidata) {
+            this(what, where, note, old, lat, lon, score, less, wikidata, null);
+        }
+    }
 
     /** What [typed] finds, the likeliest first; nearer to [lat], [lon] is better, unless they are NaN. */
     List<Hit> find(String typed, double lat, double lon, int most) throws IOException {
@@ -518,7 +551,7 @@ final class Find implements Closeable {
             if (p.kind.startsWith("place=") || p.kind.startsWith("natural=")) score += 4;
             String address = p.street < 0 ? "" : street(p.street).name;
             if (!p.number.isEmpty()) address = address.isEmpty() ? p.number : address + ", " + p.number;
-            hits.add(new Hit(p.name, town(p.town) + (address.isEmpty() ? "" : ", " + address), p.kind, "", p.lat / 1e5, p.lon / 1e5, score, less, p.wikidata));
+            hits.add(new Hit(p.name, town(p.town) + (address.isEmpty() ? "" : ", " + address), p.kind, "", p.lat / 1e5, p.lon / 1e5, score, less, p.wikidata, told(no)));
         }
     }
 
