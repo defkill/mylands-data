@@ -2,7 +2,8 @@
 
 Данные о местах Украины, с которыми приложение MyLands работает без интернета:
 
-- **адреса** — улицы, дома и места из OpenStreetMap, у мест — часы работы, телефон и сайт, если они там записаны. © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), лицензия
+- **адреса** — улицы, дома и места из OpenStreetMap, у мест — часы работы, телефон и сайт, если они там записаны; места без названия тоже: туалеты, источники, аптеки,
+  магазины, стоянки, броды и другие, которые ищут рядом. © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), лицензия
   [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/);
 - **статьи** — начала статей Википедии о местах, на украинском, русском и английском. © авторы Википедии, лицензия
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ru).
@@ -14,7 +15,7 @@
 
 ## Что здесь
 
-- **[Выпуски](../../releases)** — сами данные, по файлу на каждую область: адреса (`UA-12.mla` и так далее, всего около 20 МБ) и статьи
+- **[Выпуски](../../releases)** — сами данные, по файлу на каждую область: адреса (`UA-12.mla` и так далее, всего около 22 МБ) и статьи
   (`UA-12.mlw`), списки файлов с размерами и контрольными суммами (`addresses.json`, `articles.json`) и все населённые пункты одним списком
   (`settlements.csv`).
 - `addresses.json`, `articles.json` — списки последних выпусков.
@@ -24,7 +25,7 @@
 
 Раз в месяц, третьего числа, GitHub сам берёт свежие карты с [download.openstreetmap.fr](https://download.openstreetmap.fr/extracts/europe/ukraine/),
 собирает файлы, проверяет их и публикует выпуск. Выпуск не выходит, если адреса в нём находятся хуже обычного или если пропало многое из того,
-что было в прошлом: граница области, сломанная на карте, уносит с собой всю область. Тогда остаётся прошлый выпуск, а опубликовать новый можно
+что было в прошлом: граница области, сломанная на карте, уносит с собой всю область. Не выходит он и тогда, когда карта какой-нибудь области старше полутора месяцев или старше, чем в прошлом выпуске. Тогда остаётся прошлый выпуск, а опубликовать новый можно
 только руками: Actions → Addresses → Run workflow, с галочкой.
 
 Ошибка в адресе, названии или часах работы исправляется в самом [OpenStreetMap](https://www.openstreetmap.org/): поправка попадёт сюда со следующим выпуском.
@@ -88,8 +89,8 @@ python3 articles/read.py files/UA-07.mlw 50.7387,25.3233 500                   #
 ## addresses.json
 
 `format` (1), `date`, `attribution`, `license`, `base` — where the files of this release are —, and for each of `regions`: `code` (ISO 3166-2), `names` by language,
-`file`, `bytes`, `sha256`, `date` — of the map it was made from —, and how many `settlements`, `streets`, `houses` and `places` it holds, and of how many places more is `told` than
-a name. A phone takes it from
+`file`, `bytes`, `sha256`, `date` — of the map it was made from —, and how many `settlements`, `streets`, `houses` and `places` it holds, of how many of them `told` are the hours, the phones or the site, and
+how many `nameless` places there are besides. A phone takes it from
 `https://github.com/defkill/mylands-data/releases/latest/download/addresses.json`. Should the files ever be laid out otherwise, their list will have another name: this one
 stays as it is.
 
@@ -116,6 +117,7 @@ lengths of the five parts: T, S, H, P, W
 the parts
 the index, deflated (raw, no header)
 the sixth part, D
+the seventh part, U
 ```
 
 Each part is records one after another, cut into pieces of 8–16 KB, each deflated apart; a record never crosses from one piece to the next. To find an address only a few of
@@ -134,10 +136,15 @@ them are read.
   it was called before; so is the part of the town. Of its English name the words are there that cannot be read as any of those: «independence» for майдан Незалежності.
 - **D**, what the map tells of places besides their names, only those of which it does: `u` number of the place less that of the one before (from 0 in each piece), `u` what is told, a bit for each thing, and
   each of them as `s`: 1 its hours (`opening_hours`, as the map has them), 2 its phones, parted by `; `, 4 its own site, 8 a link, where it gives no site of its own, 16 the day the map says it was last looked at.
+  32 other tags of the map, each as `key=value` in a line of its own (`ele=2061`, `atm=yes`): what else the place is of the kinds an app looks for (`shop=convenience` at a filling station), its height, whether the water
+  is for drinking, how many it sleeps, whether it is out of use or only for some, and what else it is or was called (`old_name`, `alt_name`, `short_name`, `loc_name`).
   Further bits, should there be any, are of strings too. The files made before 2026-12-28 have no such part, and it lies where a program that does not know of it does not look.
-- **Index**: for each part but D `u` pieces, and for each piece `u` length as it lies, `u` unpacked, `u` records; the first word of each piece of W; `u` kinds of places and their names
+- **U**, places without a name, only of the kinds an app looks for near somebody (`Extract.ASKED`, and bridges on paths), those near each other on the map near each other here: `u` kind (index), `z` latitude and `z` longitude less
+  those of the one before (from 0 in each piece), `z` number of the settlement plus 1 less that of the one before (0: none near), `u` street of its address plus 1; 0: no address; else `s` number of the house; then `u` and strings as in D,
+  with `brand` and `operator` among the tags, and the `name` of the way a bridge is on. Files have it since 2026-12-28 too, and it too lies where a program that does not know of it does not look.
+- **Index**: for each part but D and U `u` pieces, and for each piece `u` length as it lies, `u` unpacked, `u` records; the first word of each piece of W; `u` kinds of places and their names
   (`amenity=cafe`), `u` districts and theirs; `s` code, `s` region, `s` date of the map, `s` whose data these are; then, where there is D, its pieces as those of the
-  others, and for each `u` the first place in it.
+  others, and for each `u` the first place in it; then, where there is U, its pieces, and for each the box its places are in, as `z`: south, west, north, east.
 
 ## An .mlw file
 

@@ -82,7 +82,7 @@ final class Pack {
     }
 
     /** What is in a file, for the list. */
-    record Told(String code, String name, String date, int settlements, int streets, int houses, int places, int told) {}
+    record Told(String code, String name, String date, int settlements, int streets, int houses, int places, int told, int nameless) {}
 
     private static List<String> sought(String name) {
         return Names.sought(Names.words(name));
@@ -111,9 +111,25 @@ final class Pack {
         return false;
     }
 
-    static Told write(File f, String code, String region, String date, List<Gather.Town> towns, Russian ofTowns, Russian ofStreets) throws IOException {
+    /** What is told of a place besides, if anything is: a bit for each thing, and the things. */
+    private static void tell(Buf b, String[] told) {
+        int has = 0;
+        for (int i = 0; i < told.length; i++) if (!told[i].isEmpty()) has |= 1 << i;
+        b.u(has);
+        for (String s : told) if (!s.isEmpty()) b.s(s);
+    }
+    /** Near each other on the map, near each other in the file: by squares of 1/100 of a degree, their numbers' bits in turn. */
+    private static long square(Gather.Place p) {
+        long k = 0;
+        int y = Math.floorDiv(unit(p.lat), 1000), x = Math.floorDiv(unit(p.lon), 1000);
+        for (int i = 0; i < 16; i++) k |= ((long) (y >> i & 1) << (2 * i + 1)) | ((long) (x >> i & 1) << (2 * i));
+        return k;
+    }
+
+    static Told write(File f, String code, String region, String date, List<Gather.Town> towns, List<Gather.Place> nameless, Map<Gather.Place, Gather.Town> about, Russian ofTowns,
+            Russian ofStreets) throws IOException {
         towns.sort(Comparator.comparing((Gather.Town t) -> Names.fold(t.name)).thenComparing(t -> t.lat).thenComparing(t -> t.lon));
-        Pieces towns_ = new Pieces(16384), streets_ = new Pieces(16384), houses_ = new Pieces(16384), places_ = new Pieces(16384), words_ = new Pieces(8192), told_ = new Pieces(16384);
+        Pieces towns_ = new Pieces(16384), streets_ = new Pieces(16384), houses_ = new Pieces(16384), places_ = new Pieces(16384), words_ = new Pieces(8192), told_ = new Pieces(16384), bare_ = new Pieces(16384);
         List<Gather.Street> streets = new ArrayList<>();
         int places = 0, houses = 0;
         Map<String, Integer> districts = new LinkedHashMap<>();
@@ -209,20 +225,49 @@ final class Pack {
                 }
                 d.u(p.no - lastTold);
                 lastTold = p.no;
-                int has = 0;
-                for (int i = 0; i < p.told.length; i++) if (!p.told[i].isEmpty()) has |= 1 << i;
-                d.u(has);
-                for (String s : p.told) if (!s.isEmpty()) d.s(s);
+                tell(d, p.told);
                 told_.end();
-                told++;
+                if (p.open()) told++;
             }
             Set<String> to = new LinkedHashSet<>(Names.words(p.name));
             to.addAll(Names.words(p.ru));
+            for (String o : p.others) to.addAll(Names.words(o));
             to.addAll(english(p.en, to));
             for (String w : to) list(words, w, 2).add(p.no);
         }
         places_.flush();
         told_.flush();
+        nameless.sort(Comparator.comparingLong(Pack::square).thenComparing(p -> p.lat).thenComparing(p -> p.lon).thenComparing(p -> p.kind).thenComparing(p -> String.join("\t", p.told)));
+        Buf boxes = new Buf();
+        int[] box = null;
+        for (Gather.Place p : nameless) {
+            Buf b = bare_.buf;
+            int y = unit(p.lat), x = unit(p.lon);
+            if (bare_.starts()) {
+                if (box != null) for (int v : box) boxes.z(v);
+                box = new int[]{y, x, y, x};
+                la = lo = before = 0;
+            }
+            box = new int[]{Math.min(box[0], y), Math.min(box[1], x), Math.max(box[2], y), Math.max(box[3], x)};
+            b.u(kinds.computeIfAbsent(p.kind, k -> kinds.size()));
+            b.z(y - la);
+            b.z(x - lo);
+            la = y;
+            lo = x;
+            Gather.Town t = about.get(p);
+            int no = t == null ? 0 : t.no + 1;
+            b.z(no - before);
+            before = no;
+            if (p.street == null || p.number == null) b.u(0);
+            else {
+                b.u(p.street.no + 1);
+                b.s(p.number);
+            }
+            tell(b, p.told);
+            bare_.end();
+        }
+        if (box != null) for (int v : box) boxes.z(v);
+        bare_.flush();
         // Every word there is, and where it stands: settlements, streets, places.
         Buf firsts = new Buf();
         String had = "";
@@ -265,6 +310,9 @@ final class Pack {
         index.u(told_.count);
         index.raw(told_.index.b, told_.index.n);
         index.raw(firstTold.b, firstTold.n);
+        index.u(bare_.count);
+        index.raw(bare_.index.b, bare_.index.n);
+        index.raw(boxes.b, boxes.n);
         byte[] z = index.squeezed();
         try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(f)))) {
             o.writeInt(MAGIC);
@@ -274,8 +322,9 @@ final class Pack {
             for (Pieces p : all) p.out.writeTo(o);
             o.write(z);
             told_.out.writeTo(o);
+            bare_.out.writeTo(o);
         }
-        return new Told(code, region, date, towns.size(), streets.size(), houses, places, told);
+        return new Told(code, region, date, towns.size(), streets.size(), houses, places, told, nameless.size());
     }
 
     @SuppressWarnings("unchecked") private static List<Integer> list(TreeMap<String, List<Integer>[]> m, String w, int i) {

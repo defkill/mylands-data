@@ -8,16 +8,18 @@ import java.util.zip.*;
  * in its own language; what this finds is what the app is checked against.
  */
 final class Find implements Closeable {
-    static final int TOWNS = 0, STREETS = 1, HOUSES = 2, PLACES = 3, WORDS = 4, TOLD = 5;
+    static final int TOWNS = 0, STREETS = 1, HOUSES = 2, PLACES = 3, WORDS = 4, TOLD = 5, BARE = 6;
     /** What a word may be of, besides a settlement (0). */
     private static final int OF_STREET = 1, OF_PLACE = 2;
     private final RandomAccessFile f;
-    private final long[][] at = new long[6][];
-    private final int[][] packed = new int[6][], raw = new int[6][];
+    private final long[][] at = new long[7][];
+    private final int[][] packed = new int[7][], raw = new int[7][];
     /** For each piece its first record; one more at the end: how many there are. */
-    final int[][] from = new int[6][];
+    final int[][] from = new int[7][];
     /** For each piece of what is told of places, the first place in it. */
     private int[] firstTold = {};
+    /** For each piece of the places without a name the box they are in: south, west, north, east. */
+    private int[][] boxes = {};
     private final String[] firsts, kinds, districts;
     final String code, region, date, credit;
     final String[] town;
@@ -118,6 +120,14 @@ final class Find implements Closeable {
             pieces(in, TOLD, p + zn);
             firstTold = new int[at[TOLD].length];
             for (int i = 0; i < firstTold.length; i++) firstTold[i] = in.u();
+        }
+        // Those made on that day, nothing after this.
+        if (in.more()) {
+            long end = p + zn;
+            for (int x : packed[TOLD]) end += x;
+            pieces(in, BARE, end);
+            boxes = new int[at[BARE].length][4];
+            for (int[] b : boxes) for (int i = 0; i < 4; i++) b[i] = in.z();
         }
         int c = from[TOWNS][at[TOWNS].length];
         town = new String[c];
@@ -376,7 +386,21 @@ final class Find implements Closeable {
         return new Place(name, kind, t, la, lo, wikidata, s - 1, s == 0 ? "" : in.s());
     }
 
-    /** What is told of a place: its hours, phones, own site, a link, the day that was last looked at; null: nothing. */
+    /** How many things may be told of a place. */
+    private static final int THINGS = 6;
+    private static String[] things(In in) {
+        String[] out = new String[THINGS];
+        Arrays.fill(out, "");
+        int has = in.u();
+        // More may be told one day: each thing is a string.
+        for (int i = 0; has >> i != 0; i++) if ((has >> i & 1) == 1) {
+            String s = in.s();
+            if (i < THINGS) out[i] = s;
+        }
+        return out;
+    }
+
+    /** What is told of a place: its hours, phones, own site, a link, the day that was last looked at, and tags of the map, one a line; null: nothing. */
     String[] told(int place) throws IOException {
         int p = Arrays.binarySearch(firstTold, place);
         if (p < 0) p = -p - 2;
@@ -384,17 +408,32 @@ final class Find implements Closeable {
         In in = new In(piece(TOLD, p));
         for (int no = 0; in.more(); ) {
             no += in.u();
-            int has = in.u();
             if (no > place) return null;
-            String[] out = {"", "", "", "", ""};
-            // More may be told one day: each thing is a string.
-            for (int i = 0; has >> i != 0; i++) if ((has >> i & 1) == 1) {
-                String s = in.s();
-                if (i < out.length) out[i] = s;
-            }
+            String[] out = things(in);
             if (no == place) return out;
         }
         return null;
+    }
+
+    /** Those without a name in a box, in the order they lie; [what] of each is "". */
+    List<Hit> nameless(double south, double west, double north, double east) throws IOException {
+        List<Hit> out = new ArrayList<>();
+        for (int i = 0; i < boxes.length; i++) {
+            if (boxes[i][0] / 1e5 > north || boxes[i][1] / 1e5 > east || boxes[i][2] / 1e5 < south || boxes[i][3] / 1e5 < west) continue;
+            In in = new In(piece(BARE, i));
+            for (int la = 0, lo = 0, t = 0; in.more(); ) {
+                String kind = kinds[in.u()];
+                la += in.z();
+                lo += in.z();
+                t += in.z();
+                int s = in.u();
+                String number = s == 0 ? "" : in.s();
+                String[] told = things(in);
+                if (la / 1e5 < south || la / 1e5 > north || lo / 1e5 < west || lo / 1e5 > east) continue;
+                out.add(new Hit("", (t == 0 ? "" : town(t - 1)) + (s == 0 ? "" : ", " + street(s - 1).name + ", " + number), kind, "", la / 1e5, lo / 1e5, 0, false, 0, told));
+            }
+        }
+        return out;
     }
 
     // --- looking
@@ -402,7 +441,7 @@ final class Find implements Closeable {
     /**
      * [what] is there: a street with the number of a house, a street, a place; [where]: its settlement, with the part of it
      * where that tells it from another; [note]: «house», «street» — no such house, or none asked —, else the kind of place;
-     * [old]: what the street was called, when that is what was typed; [less]: not all that was typed is there; [wikidata]: the
+     * [old]: what the street was called, or what else the place is or was, when that is what was typed; [less]: not all that was typed is there; [wikidata]: the
      * number there of the street or the place, 0: not known, or a house.
      */
     record Hit(String what, String where, String note, String old, double lat, double lon, double score, boolean less, int wikidata, String[] told) {
@@ -536,22 +575,27 @@ final class Find implements Closeable {
         if (q.number != null) return;
         for (int no : best(holding(OF_PLACE, w, tPlaces), tPlaces, lat, lon)) {
             Place p = place(no);
-            int whole = 0, begun = 0, off = 0, size = Names.words(p.name).size();
+            String[] told = told(no);
+            int whole = 0, begun = 0, off = 0;
+            List<String> own = new ArrayList<>();
             for (Where x : w) {
                 Found f = x.in(OF_PLACE, no);
                 if (f != null) {
+                    own.add(f.word);
                     begun++;
                     if (in(f.whole[OF_PLACE], no)) whole++;
                 } else f = x.in(0, p.town);
                 if (f != null) off += f.off;
             }
-            double score = 14 - q.doubt - off + near(p.lat, p.lon, lat, lon);
+            String other = told == null ? "" : other(p.name, told[THINGS - 1], own);
+            int size = Names.words(other.isEmpty() ? p.name : other).size();
+            double score = 14 - q.doubt - off + near(p.lat, p.lon, lat, lon) - (other.isEmpty() ? 0 : 2);
             score += 2 * whole + (whole >= size ? 6 : begun >= size ? 2 : 0);
             // A part of a town, a peak, a lake: more than a shop of the name.
             if (p.kind.startsWith("place=") || p.kind.startsWith("natural=")) score += 4;
             String address = p.street < 0 ? "" : street(p.street).name;
             if (!p.number.isEmpty()) address = address.isEmpty() ? p.number : address + ", " + p.number;
-            hits.add(new Hit(p.name, town(p.town) + (address.isEmpty() ? "" : ", " + address), p.kind, "", p.lat / 1e5, p.lon / 1e5, score, less, p.wikidata, told(no)));
+            hits.add(new Hit(p.name, town(p.town) + (address.isEmpty() ? "" : ", " + address), p.kind, other, p.lat / 1e5, p.lon / 1e5, score, less, p.wikidata, told));
         }
     }
 
@@ -571,6 +615,24 @@ final class Find implements Closeable {
             if (n > most) {
                 most = n;
                 best = o;
+            }
+        }
+        return best;
+    }
+    /** Which of the other names of a place, among the map's [tags] of it, is the one typed; "": none of them is more like it than its name. */
+    private static String other(String name, String tags, List<String> typed) {
+        if (tags.isEmpty()) return "";
+        String best = "";
+        int most = like(typed, Names.words(name));
+        for (String l : tags.split("\n")) {
+            int e = l.indexOf('=');
+            if (e < 0 || !l.startsWith("_name", e - 5)) continue;
+            for (String o : l.substring(e + 1).split(", |;")) {
+                int n = like(typed, Names.words(o));
+                if (n > most) {
+                    most = n;
+                    best = o.strip();
+                }
             }
         }
         return best;

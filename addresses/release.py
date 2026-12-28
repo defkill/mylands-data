@@ -2,12 +2,14 @@
 # Writes into the folder of Build what is published beside the files: addresses.json, the list a phone takes, and notes.md, what is said of
 # the release. Refuses if much of what was there is gone: a border broken on the map takes a whole region with it. Such a
 # release is published only by hand, with --accept, by someone who has looked.
-import csv, hashlib, json, math, pathlib, sys
+import csv, datetime, hashlib, json, math, pathlib, sys
 
 LANGUAGES = ['uk', 'ru', 'en', 'de', 'es', 'fr', 'hi', 'ja', 'zh']
 REPOSITORY = 'https://github.com/defkill/mylands-data'
 # How much of each thing must still be there, of what was.
-LEAST = {'settlements': .97, 'streets': .95, 'houses': .95, 'places': .90, 'told': .80}
+LEAST = {'settlements': .97, 'streets': .95, 'houses': .95, 'places': .90, 'told': .80, 'nameless': .85}
+# A map older than this many days is not being renewed where it comes from.
+OLDEST = 45
 
 regions, out, last, tag = sys.argv[1], pathlib.Path(sys.argv[2]), sys.argv[3], sys.argv[4]
 accept = '--accept' in sys.argv[5:]
@@ -24,6 +26,9 @@ for c in csv.DictReader(open(out / 'counts.tsv', encoding='utf-8'), delimiter='\
     for k in LEAST: r[k] = int(c[k])
     if len(names[code]) != len(LANGUAGES): wrong.append(f'{code}: {len(names[code])} names, not {len(LANGUAGES)}')
     listed.append(r)
+    age = (datetime.date.today() - datetime.date.fromisoformat(c['date'])).days
+    if age > OLDEST: wrong.append(f'{code}: its map is of {c["date"]}, {age} days old')
+    if was and c['date'] < was['date']: wrong.append(f'{code}: its map is of {c["date"]}, older than the last one, of {was["date"]}')
     for k, least in LEAST.items():
         if was and k in was and r[k] < was[k] * least: wrong.append(f'{code}: {k} {was[k]} → {r[k]}')
     told = lambda k: f'{r[k]:,}'.replace(',', ' ') + (f' ({r[k] - was[k]:+d})' if was and k in was and r[k] != was[k] else '')
@@ -47,8 +52,8 @@ total = lambda k: f'{sum(r[k] for r in listed):,}'.replace(',', ' ')
 (out / 'notes.md').write_text('\n'.join([
     'Адреса Украины из OpenStreetMap для поиска без сети. © участники OpenStreetMap, лицензия [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).',
     '', 'Addresses of Ukraine from OpenStreetMap, to be looked up offline. © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).', '',
-    f'Всего: {sum(r["bytes"] for r in listed) / 1e6:.1f} МБ, населённых пунктов {total("settlements")}, улиц {total("streets")}, домов {total("houses")}, мест {total("places")}, часы работы, телефон или сайт — у {total("told")}.', '',
-    '| Код | Область | Карта от | МБ | Населённых пунктов | Улиц | Домов | Мест | С часами, телефоном или сайтом |', '|---|---|---|---|---|---|---|---|---|', *rows, '']), encoding='utf-8')
+    f'Всего: {sum(r["bytes"] for r in listed) / 1e6:.1f} МБ, населённых пунктов {total("settlements")}, улиц {total("streets")}, домов {total("houses")}, мест {total("places")}, часы работы, телефон или сайт — у {total("told")}; ещё мест без названия {total("nameless")}.', '',
+    '| Код | Область | Карта от | МБ | Населённых пунктов | Улиц | Домов | Мест с названием | Из них с часами, телефоном или сайтом | Мест без названия |', '|---|---|---|---|---|---|---|---|---|---|', *rows, '']), encoding='utf-8')
 print('\n'.join(rows))
 if wrong:
     print('\nMuch has changed:\n' + '\n'.join(wrong))

@@ -53,22 +53,30 @@ final class Build {
                 }
             }
         }
-        List<String> counts = new ArrayList<>(List.of("code\tdate\tbytes\tsettlements\tstreets\thouses\tplaces\ttold")), samples = new ArrayList<>();
-        long[] all = new long[6];
+        List<String> counts = new ArrayList<>(List.of("code\tdate\tbytes\tsettlements\tstreets\thouses\tplaces\ttold\tnameless")), samples = new ArrayList<>();
+        long[] all = new long[7];
         for (Map.Entry<Region, List<Gather.Town>> e : own.entrySet()) {
             Region r = e.getKey();
             Path f = out.resolve(r.code + ".mla");
             sample(samples, r.code, e.getValue(), 400);
-            Pack.Told t = Pack.write(f.toFile(), r.code, r.name, r.date, e.getValue(), towns, streets);
-            long[] n = {Files.size(f), t.settlements(), t.streets(), t.houses(), t.places(), t.told()};
-            counts.add(r.code + "\t" + r.date + "\t" + n[0] + "\t" + n[1] + "\t" + n[2] + "\t" + n[3] + "\t" + n[4] + "\t" + n[5]);
-            for (int i = 0; i < 6; i++) all[i] += n[i];
+            Pack.Told t = Pack.write(f.toFile(), r.code, r.name, r.date, e.getValue(), nameless(r), r.found.about, towns, streets);
+            long[] n = {Files.size(f), t.settlements(), t.streets(), t.houses(), t.places(), t.told(), t.nameless()};
+            counts.add(r.code + "\t" + r.date + "\t" + n[0] + "\t" + n[1] + "\t" + n[2] + "\t" + n[3] + "\t" + n[4] + "\t" + n[5] + "\t" + n[6]);
+            for (int i = 0; i < 7; i++) all[i] += n[i];
         }
         Files.write(out.resolve("counts.tsv"), counts);
         Files.write(out.resolve("samples.tsv"), samples);
         settlements(out.resolve("settlements.csv"), own, towns);
-        System.out.printf("%d files, %,d KB: settlements %,d, streets %,d, houses %,d, places %,d, %,d of them with more than a name; %.0f s%n", own.size(), all[0] >> 10, all[1], all[2], all[3], all[4], all[5],
+        System.out.printf("%d files, %,d KB: settlements %,d, streets %,d, houses %,d, places %,d, %,d of them with their hours, phones or site; without a name %,d; %.0f s%n", own.size(), all[0] >> 10, all[1], all[2], all[3], all[4], all[5], all[6],
                 (System.nanoTime() - t0) / 1e9);
+    }
+
+    private static List<Gather.Place> nameless(Region r) {
+        List<Gather.Place> out = new ArrayList<>();
+        r.found.nameless.forEach((i, l) -> {
+            if (r.code.equals(r.found.regions.get(i).iso)) out.addAll(l);
+        });
+        return out;
     }
 
     /** Every settlement: the larger first, so that the first of a name is the one meant by it alone. */

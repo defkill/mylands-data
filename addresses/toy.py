@@ -172,6 +172,58 @@ house(48.3001, 34.5001, '5', 'улица Степная')
 way(line((48.30, 34.60), (48.80, 34.60)), railway='rail', name='Тестова — Калинова')
 node(48.80, 34.60, railway='station', name='Калинова', wikidata='9109')   # no such number
 
+# What has no name, of which only what the app looks for is told: not a private car park, nor a roof at a bus stop, nor a bench.
+node(48.6500, 35.2000, place='village', name='Криничне')
+road('вулиця Джерельна', (48.650, 35.200), (48.651, 35.201))
+node(48.6501, 35.2001, amenity='toilets', fee='yes')
+node(48.6502, 35.2002, amenity='toilets', access='private')
+node(48.6503, 35.2003, amenity='parking', access='no')
+node(48.6504, 35.2004, amenity='parking', capacity='20')
+node(48.6505, 35.2005, amenity='bench')
+node(48.6506, 35.2006, amenity='shelter', shelter_type='public_transport')
+node(48.6507, 35.2007, amenity='shelter', shelter_type='basic_hut', capacity='6', fireplace='yes', drinking_water='no')
+node(48.6508, 35.2008, natural='spring', drinking_water='no')
+node(48.6509, 35.2009, man_made='water_well')
+house(48.6510, 35.2010, '3', 'вулиця Джерельна', amenity='atm', operator='Банк «Копійка»', opening_hours='24/7')
+house(48.6511, 35.2011, '4', 'вулиця Джерельна', amenity='bank', atm='yes', brand='Гривня')
+node(48.6512, 35.2012, amenity='cafe', access='private', phone='+380 44 222 33 44')
+node(48.6513, 35.2013, natural='peak', ele='512')
+node(48.6514, 35.2014, ford='yes')
+way(line((48.6515, 35.2015), (48.6516, 35.2016), (48.6517, 35.2017)), highway='track', ford='yes')
+way(line((48.6518, 35.2018), (48.6519, 35.2019), (48.6520, 35.2020)), highway='footway', bridge='yes')
+way(line((48.6521, 35.2021), (48.6522, 35.2022)), highway='path', bridge='yes', name='Стежка до млина')
+way(line((48.6523, 35.2023), (48.6524, 35.2024)), highway='residential', bridge='yes')
+way(line((48.6525, 35.2025), (48.6526, 35.2026)), highway='path', bridge='no')
+way(box(48.6527, 35.2027), building='yes', tourism='guest_house')
+relation([(way(box(48.6529, 35.2029)), 'outer')], type='multipolygon', building='yes', amenity='hospital', disused='yes')
+node(48.6900, 35.7000, amenity='drinking_water')                       # beside the capital, not in it
+node(48.6901, 35.7001, tourism='viewpoint', name='Вид на столицю')
+node(49.5000, 37.0000, amenity='toilets')                              # nowhere near anything
+# Two things at once; what else a place is called; heights, water, beds.
+node(48.6531, 35.2031, amenity='fuel', shop='convenience', name='Паливо')
+node(48.6532, 35.2032, amenity='bank', atm='yes', name='Скарбниця')
+node(48.6533, 35.2033, natural='peak', name='Дідова', ele='734.5', alt_name='Дідова гора', name__ru='Дедова')
+node(48.6534, 35.2034, leisure='park', name='парк Свободи', old_name='парк Комсомольський', old_name__ru='парк Комсомольский', short_name='Свобода', loc_name='парк Свободи')
+node(48.6535, 35.2035, amenity='school', name='Криничненський ліцей', short_name='КЛ', alt_name='Школа № 7;Лицей', official_name='Комунальний заклад')
+node(48.6536, 35.2036, tourism='alpine_hut', name='Притулок', capacity='12', drinking_water='yes', stove='yes', ele='600')
+# Kinds that are no shop or sight; a number, a barrack or a substation is no name to look for, a building named as the shop in it is the shop.
+node(48.6540, 35.2040, highway='bus_stop', name='Ставок')
+node(48.6541, 35.2041, public_transport='stop_position', name='Ставок')
+node(48.6542, 35.2042, place='square', name='площа Криниць')
+node(48.4511, 35.0491, place='square', name='Майдан Волі', wikidata='Q9109')   # as its street
+way(box(48.6543, 35.2043), landuse='cemetery', name='Старе кладовище')
+way(box(48.6545, 35.2045), landuse='forest', name='Урочище Круте')
+way(box(48.6546, 35.2046), landuse='forest', name='28')
+way(box(48.6547, 35.2047), landuse='military', name='Гарнізон')
+way(box(48.6548, 35.2048), building='commercial', power='substation', name='Підстанція Криничне')
+way(box(48.6549, 35.2049), building='apartments', name='ЖК «Сонячний»')
+way(box(48.6551, 35.2051), building='apartments', name='Корпус 2')
+node(48.65535, 35.20535, shop='supermarket', name='Кошик')
+way(box(48.6553, 35.2053), building='retail', name='Кошик')
+node(48.6555, 35.2055, barrier='border_control', name='Криничне — Кордон')
+node(48.6556, 35.2056, mountain_pass='yes', name='Вовчий перевал', ele='655')
+relation([(way(box(48.6557, 35.2057)), 'outer')], type='boundary', boundary='protected_area', name='Заказник «Криниці»')
+
 # --- many things of made-up names
 
 z = random.Random(5)
@@ -196,6 +248,12 @@ for i in range(700):
         road(street, (y, x), (y + .0005, x + .0005))
         for k in range(z.randint(0, 9)): house(y + .0001 * k, x + .0002, str(z.randint(1, 60)) + z.choice(['', '', '', 'а', '-Б', '/2', ' к3']), street)
     for j in range(2): node(la + z.uniform(-.004, .004), lo + z.uniform(-.004, .004), name=word(2) + ' ' + word(2).lower(), **z.choice([{'shop': 'convenience'}, {'amenity': 'cafe'}, {'natural': 'spring'}, {'place': 'locality'}]), **told())
+
+# Those of them without a name, by a chance of their own.
+y3 = random.Random(7)
+for i in range(1800):
+    kind = y3.choice([{'amenity': 'toilets'}, {'amenity': 'parking'}, {'natural': 'spring'}, {'ford': 'yes'}, {'amenity': 'atm', 'operator': f'Банк {y3.randint(1, 99)}'}, {'shop': 'convenience'}])
+    node(s + y3.uniform(.01, .99), w + y3.uniform(.01, .99), **kind, **({'opening_hours': '24/7'} if y3.random() < .2 else {}))
 
 with open(sys.argv[1], 'wb') as o:
     o.write(blob('OSMHeader', field(4, b'OsmSchema-V0.6') + field(4, b'DenseNodes') + number(32, 1766620800)))   # 25.12.2025

@@ -49,8 +49,15 @@ final class Gather {
         int lat, lon, no, wikidata;
         /** What is told of it, as [Extract.Thing.told]. */
         String[] told = {};
+        /** What else it is or was called, in either language. */
+        final Set<String> others = new LinkedHashSet<>();
         boolean isTold() {
             for (String s : told) if (!s.isEmpty()) return true;
+            return false;
+        }
+        /** Its hours, phones or site are told. */
+        boolean open() {
+            for (int i = 0; i < 4 && i < told.length; i++) if (!told[i].isEmpty()) return true;
             return false;
         }
         /** Its address, where it has one: a street of the town's and the number in it. */
@@ -60,6 +67,11 @@ final class Gather {
 
     /** Streets of one name this far apart are different streets: cities took in villages with streets of their own. */
     static final double APART = 1500;
+
+    /** Those the app looks for that have no name: by the region they lie in, each with the nearest settlement of it. */
+    final Map<Integer, List<Place>> nameless = new HashMap<>();
+    /** The settlement of each of them; none: there is none near. */
+    final Map<Place, Town> about = new IdentityHashMap<>();
 
     static double metres(int la1, int lo1, int la2, int lo2) {
         double dy = (la1 - (double) la2) * 0.0111320, dx = (lo1 - (double) lo2) * 0.0111320 * Math.cos(Math.toRadians(la1 / 1e7));
@@ -154,15 +166,15 @@ final class Gather {
             }
             if (c != null) return c;
         }
-        return best != null ? best : nearest(la, lo, 6, true, 2.5);
+        return best != null ? best : nearest(la, lo, 6, true, 2.5, -1);
     }
-    /** The nearest settlement: by its size, up to [most] times its reach, or as it is, up to [most] metres. */
-    private Town nearest(int la, int lo, int squares, boolean sized, double most) {
+    /** The nearest settlement, of region [of] unless it is -1: by its size, up to [most] times its reach, or as it is, up to [most] metres. */
+    private Town nearest(int la, int lo, int squares, boolean sized, double most, int of) {
         Town[] b = {null};
         double[] r = {most};
         points.near(la, lo, squares, t -> {
             double x = metres(la, lo, t.lat, t.lon) / (sized ? reach(t.kind) : 1);
-            if (x < r[0]) {
+            if (x < r[0] && (of < 0 || t.region == of)) {
                 r[0] = x;
                 b[0] = t;
             }
@@ -179,6 +191,7 @@ final class Gather {
 
     Gather(Extract x) {
         settle(x);
+        for (Town t : towns) t.region = in(regions, t.lat, t.lon);
         for (Extract.Thing t : x.places) if (Extract.PARTS.contains(t.t(Extract.PLACE))) place(t);
         for (Extract.Thing t : x.roads) {
             Town w = townOf(t.lat, t.lon, null);
@@ -217,8 +230,27 @@ final class Gather {
                 }
             }
         }
+        for (Extract.Thing t : x.nameless) {
+            int r = in(regions, t.lat, t.lon);
+            if (r < 0) continue;
+            Place p = new Place();
+            p.name = "";
+            p.kind = t.asked();
+            p.told = t.told();
+            p.lat = t.lat;
+            p.lon = t.lon;
+            Town w = townOf(t.lat, t.lon, t.t(Extract.CITY));
+            if (w == null || w.region != r) w = nearest(t.lat, t.lon, 20, false, 30_000, r);
+            nameless.computeIfAbsent(r, k -> new ArrayList<>()).add(p);
+            if (w == null) continue;
+            about.put(p, w);
+            String number = t.t(Extract.NUMBER), street = t.t(Extract.STREET);
+            if (number != null && street != null) {
+                p.number = clean(number);
+                addressed.add(new Addressed(p, w, Names.same(street)));
+            }
+        }
         for (Town t : towns) {
-            t.region = in(regions, t.lat, t.lon);
             int d = in(districts, t.lat, t.lon);
             if (d >= 0) t.district = clean(districts.get(d).name);
             join(t);
@@ -350,12 +382,18 @@ final class Gather {
         p.kind = t.kind();
         p.wikidata = t.wikidata();
         p.told = t.told();
+        for (String o : t.others()) p.others.add(clean(o));
         p.lat = t.lat;
         p.lon = t.lon;
         if (p.kind.startsWith("place=") && !p.kind.equals("place=locality") && !p.kind.equals("place=island"))
             parts.add(p.lat, p.lon, new Part(p.name, p.lat, p.lon));
         Town w = townOf(t.lat, t.lon, t.t(Extract.CITY));
-        if (w == null) w = nearest(t.lat, t.lon, 20, false, 60_000);
+        // What lies in one region is not told of in another's file, though a village there is nearer.
+        int r = in(regions, t.lat, t.lon);
+        if (w == null || r >= 0 && w.region != r) {
+            Town own = nearest(t.lat, t.lon, 20, false, 60_000, r);
+            if (own != null) w = own;
+        }
         if (w == null) return null;
         w.places.add(p);
         return p;
@@ -491,17 +529,41 @@ final class Gather {
         return m.entrySet().stream().max(Map.Entry.<K, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey())).map(Map.Entry::getKey).orElse(none);
     }
 
+    /** Kinds that say what ground is, or what a building: not what is there. */
+    private static final Set<String> GROUNDS = Set.of("landuse", "building", "boundary");
     /** One place given several times — a stop on both sides of the road, a river in pieces, a point and an outline — once. */
     private static void once(Town t) {
-        Map<String, List<Place>> by = new HashMap<>();
+        Map<String, List<Place>> by = new HashMap<>(), all = new HashMap<>();
         List<Place> kept = new ArrayList<>();
-        for (Place p : t.places) {
-            String key = p.kind.substring(0, p.kind.indexOf('='));
-            boolean stop = key.equals("railway") || key.equals("public_transport");
-            double near = key.equals("waterway") ? 20_000 : key.equals("place") ? 3000 : stop ? 300 : 150;
-            List<Place> same = by.computeIfAbsent((stop ? "stop" : key) + " " + Names.fold(p.name), k -> new ArrayList<>());
+        // A wood, a block of flats, the ground of a church after all else: they often bear the name of what stands there.
+        List<Place> first = new ArrayList<>(), late = new ArrayList<>();
+        for (Place p : t.places) (GROUNDS.contains(p.kind.substring(0, p.kind.indexOf('='))) ? late : first).add(p);
+        first.addAll(late);
+        // A square whose carriageway has its name is found by that; its number in Wikidata is the carriageway's too.
+        first.removeIf(p -> {
+            if (!p.kind.equals("place=square")) return false;
+            for (Street s : t.streets) if (Names.same(s.name).equals(Names.same(p.name)) && metres(s.lat, s.lon, p.lat, p.lon) < 700) {
+                if (s.wikidata == 0) s.wikidata = p.wikidata;
+                return true;
+            }
+            return false;
+        });
+        for (Place p : first) {
+            String key = p.kind.substring(0, p.kind.indexOf('=')), name = Names.fold(p.name);
+            boolean stop = key.equals("railway") || key.equals("public_transport") || key.equals("highway"), ground = GROUNDS.contains(key);
+            double near = key.equals("waterway") ? 20_000 : key.equals("place") ? 3000 : key.equals("boundary") || key.equals("landuse") ? 2000 : stop || ground ? 300 : 150;
+            if (ground && all.getOrDefault(name, List.of()).stream().anyMatch(o -> metres(o.lat, o.lon, p.lat, p.lon) < near)) continue;
+            all.computeIfAbsent(name, k -> new ArrayList<>()).add(p);
+            List<Place> same = by.computeIfAbsent((stop ? "stop" : key) + " " + name, k -> new ArrayList<>());
             boolean had = false;
             for (Place o : same) if (metres(o.lat, o.lon, p.lat, p.lon) < near) {
+                // Where one stops, not where the wheels stand: that is what is looked for.
+                if (stop && Extract.ASKED.contains(p.kind) && !Extract.ASKED.contains(o.kind)) {
+                    o.kind = p.kind;
+                    o.lat = p.lat;
+                    o.lon = p.lon;
+                }
+                o.others.addAll(p.others);
                 if (o.number == null && p.number != null) {
                     o.number = p.number;
                     o.street = p.street;
