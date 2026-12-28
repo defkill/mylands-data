@@ -1,9 +1,9 @@
 {
  "format": 1,
- "date": "2026-12-25",
+ "date": "2026-12-27",
  "attribution": "© OpenStreetMap contributors",
  "license": "ODbL-1.0",
- "base": "https://github.com/defkill/mylands-data/releases/download/2026.12.26-3/",
+ "base": "https://github.com/defkill/mylands-data/releases/download/2026.12.28-4/",
  "regions": [
   {
    "code": "UA-05",
@@ -19,13 +19,14 @@
     "zh": "文尼察州"
    },
    "file": "UA-05.mla",
-   "bytes": 577423,
-   "sha256": "d40d318d108756bc23c9fc3c06d2758a297aaee956bf071596d6807ad1425e1b",
+   "bytes": 621273,
+   "sha256": "e4a208aeb53075789ea69f0ed17fef8867b3bd1b519c9852e2bea466a442ab43",
    "date": "2026-12-17",
    "settlements": 1507,
    "streets": 9573,
    "houses": 30899,
-   "places": 10864
+   "places": 10864,
+   "told": 3356
   },
   {
    "code": "UA-07",
@@ -41,13 +42,14 @@
     "zh": "沃伦州"
    },
    "file": "UA-07.mla",
-   "bytes": 381898,
-   "sha256": "855db3e72c1d4eb18e8f1903be2379618d0874df3851d19d62934d9c3f4628e9",
-   "date": "2026-12-25",
+   "bytes": 432638,
+   "sha256": "2ede8adc78df044e9a6a38bd97b3a1d71a34a5209f888b3baca1f78be39adce6",
+   "date": "2026-12-27",
    "settlements": 1096,
-   "streets": 5853,
-   "houses": 8535,
-   "places": 8899
+   "streets": 5858,
+   "houses": 8534,
+   "places": 8902,
+   "told": 3285
   },
   {
    "code": "UA-09",
@@ -63,13 +65,14 @@
     "zh": "卢甘斯克州"
    },
    "file": "UA-09.mla",
-   "bytes": 556805,
-   "sha256": "b5c0cbe468a0ff436cb0102ccfcf58fd47b4717041902af6625eff851a66639f",
+   "bytes": 578097,
+   "sha256": "09f080869d502a483f81ec16ed251b46f9a9d93cbed42a08f15f9279be961024",
    "date": "2026-12-17",
    "settlements": 927,
    "streets": 5960,
    "houses": 74307,
-   "places": 7844
+   "places": 7844,
+   "told": 1504
   },
   {
    "code": "UA-12",
@@ -85,13 +88,14 @@
     "zh": "第聂伯罗彼得罗夫斯克州"
    },
    "file": "UA-12.mla",
-   "bytes": 1197300,
-   "sha256": "8221c98de55a971378c3a78a36f5beb854102b5263d6f07dc8d6929b8a93d443",
+   "bytes": 1261976,
+   "sha256": "2d294178f371a9a08ce8e39f70ac98832f9eeef891edaf21b3e870cb3ac6560a",
    "date": "2026-12-19",
    "settlements": 1502,
    "streets": 16200,
    "houses": 115248,
-   "places": 19641
+   "places": 19641,
+   "told": 5297
   },
   {
    "code": "UA-14",
@@ -107,13 +111,14 @@
     "zh": "顿涅茨克州"
    },
    "file": "UA-14.mla",
-   "bytes": 1620812,
-   "sha256": "05e5b9fc4c95d9b453bb5a2931e6ba9385c900a7ab45169ff615a731b2e2d793",
+   "bytes": 1680193,
+   "sha256": "9e0a9db028cc0e845eafc5a88a9df242e7cacb95d35fdca0875baacd25fbbe82",
    "date": "2026-12-17",
    "settlements": 1302,
    "streets": 19244,
    "houses": 223831,
-   "places": 22773
+   "places": 22773,
+   "told": 4476
   },
   {
    "code": "UA-18",
@@ -129,13 +134,14 @@
     "zh": "日托米尔州"
    },
    "file": "UA-18.mla",
-   "bytes": 670532,
-   "sha256": "1fe5e0e481f87bf666522e65494ee4531c6fcb75fff3219fc54a5f5f20f2d514",
-   "date": "2026-12-13",
+   "bytes": 709015,
+   "sha256": "3b1d6af4fbfc0898b38d70fd3e478e8d6313ae6eb15900d299584d3acb905d97",
+   "date": "2026-12-27",
    "settlements": 1662,
-   "streets": 13308,
-   "houses": 30272,
-   "places": 11026
+   "streets": 13307,
+   "houses": 30273,
+   "places": 11031,
+   "told": 3060
   },
   {
    "code": "UA-21",
@@ -151,13 +157,14 @@
     "zh": "外喀尔巴阡州"
    },
    "file": "UA-21.mla",
-   "bytes": 622390,
-   "sha256": "7de438875d91f375064cc9fd927f65d375fd61e585548dfbf94871befcd3a8f3",
-   "date": "2026-12-13",
-   "settlements": 616,
-   "streets": 6596,
-   "houses": 51803,
-   "places": 12779
+   "bytes": 663119,
+   "sha256": "60b2ec337df6910a0a219cdb31cb5d7f2f39b9f2379d76842bdbb93cb8654e85",
+   "date": "2026-12-27",
+   "settlements": 619,
+   "streets": 6601,
+   "houses": 51826,
+   "places": 12803,
+   "told": 2603
   },
   {
    "code": "UA-23",
@@ -173,13 +180,14 @@
     "zh": "扎波罗热州"
    },
    "file": "UA-23.mla",
-   "bytes": 345961,
-   "sha256": "5d2f5f62bdacf14be19627f0e4b10a00354c72b0d4d082b978b5ad8e4f8ab009",
-   "date": "2026-12-23",
+   "bytes": 373937,
+   "sha256": "7d87861d7d8007460371caf8098b670eb146ca6c588e287c06673a7dad2c026d",
+   "date": "2026-12-27",
    "settlements": 954,
    "streets": 4715,
-   "houses": 9957,
-   "places": 7453
+   "houses": 9955,
+   "places": 7461,
+   "told": 2130
   },
   {
    "code": "UA-26",
@@ -195,13 +203,14 @@
     "zh": "伊万诺-弗兰科夫斯克州"
    },
    "file": "UA-26.mla",
-   "bytes": 633032,
-   "sha256": "e9037d2f9c3c71a32eb1f972f5f18c22bab2cf44f3fb39e4a7fc834f44e14dab",
+   "bytes": 703230,
+   "sha256": "0a2d1f77b819ff6c9447ef760d15d937b6f76a313a366d20ba0e2bf621783ca0",
    "date": "2026-12-17",
    "settlements": 817,
    "streets": 6737,
    "houses": 20540,
-   "places": 17879
+   "places": 17879,
+   "told": 5636
   },
   {
    "code": "UA-30",
@@ -217,13 +226,14 @@
     "zh": "基辅"
    },
    "file": "UA-30.mla",
-   "bytes": 983813,
-   "sha256": "c973dcc68a52d379b02210db3125ce746a3a3eb435180015812d118964833f55",
+   "bytes": 1184240,
+   "sha256": "22cc021a0b85a4376fbcf427d5e2ae3862279b3427b2558f779fe639d99e6783",
    "date": "2026-12-17",
    "settlements": 1,
    "streets": 3104,
    "houses": 43994,
-   "places": 33696
+   "places": 33696,
+   "told": 16458
   },
   {
    "code": "UA-32",
@@ -239,13 +249,14 @@
     "zh": "基辅州"
    },
    "file": "UA-32.mla",
-   "bytes": 1172176,
-   "sha256": "7a119990a97dae2756623fb9acd6301985c5b6b0c94244cf09153aebd377d2d8",
+   "bytes": 1241813,
+   "sha256": "ad2fc701dd2fb71774c44c35834c9890a9060af2b4d08943c4aee99cb34d13cd",
    "date": "2026-12-17",
    "settlements": 1187,
    "streets": 19984,
    "houses": 81023,
-   "places": 19496
+   "places": 19496,
+   "told": 4890
   },
   {
    "code": "UA-35",
@@ -261,13 +272,14 @@
     "zh": "基洛沃格勒州"
    },
    "file": "UA-35.mla",
-   "bytes": 466968,
-   "sha256": "146d83ec922a55033ef85b6303f3dfcb86387d94a2ecd6ec1d7ddb756f0cf36c",
+   "bytes": 502251,
+   "sha256": "19343964ba4c2b8922bc2c1bd527c9fe56bf6ad455f0c0bd09b1212d064fc491",
    "date": "2026-12-17",
    "settlements": 1016,
    "streets": 8907,
    "houses": 13521,
-   "places": 8726
+   "places": 8726,
+   "told": 2413
   },
   {
    "code": "UA-40",
@@ -283,13 +295,14 @@
     "zh": "塞瓦斯托波尔"
    },
    "file": "UA-40.mla",
-   "bytes": 325787,
-   "sha256": "bc93bbe991c8043cfd7941d32e822512670900ee99763a0141c41ec5c59ef0fb",
-   "date": "2026-12-25",
+   "bytes": 351000,
+   "sha256": "5f44dd49a8ffc2cc92d0570500d05895a4878f327599f67d8049623fa6563b6d",
+   "date": "2026-12-27",
    "settlements": 44,
    "streets": 2656,
    "houses": 25179,
-   "places": 6534
+   "places": 6534,
+   "told": 1726
   },
   {
    "code": "UA-43",
@@ -305,13 +318,14 @@
     "zh": "克里米亚自治共和国"
    },
    "file": "UA-43.mla",
-   "bytes": 1140579,
-   "sha256": "c4d845008a5f1eea500b6848fe85b028faf326df342a631127a21e8643bb6fbe",
+   "bytes": 1237980,
+   "sha256": "e95ecd48f0daa1800646e7d81030c641d84062cab7cbde8383e4e1dfd0a59b1c",
    "date": "2026-12-17",
    "settlements": 1029,
    "streets": 13259,
    "houses": 60846,
-   "places": 25700
+   "places": 25700,
+   "told": 6097
   },
   {
    "code": "UA-46",
@@ -327,13 +341,14 @@
     "zh": "利沃夫州"
    },
    "file": "UA-46.mla",
-   "bytes": 1312682,
-   "sha256": "46ff6ad81995e4e40883c8d3e18176da237d3f5a428794e9dd416ebccd249895",
-   "date": "2026-12-25",
+   "bytes": 1422363,
+   "sha256": "37e4ee98dc29fe28c03b15d5ac21da8789e06068d2c377495b623da5a0ec731b",
+   "date": "2026-12-27",
    "settlements": 1953,
-   "streets": 13737,
-   "houses": 71164,
-   "places": 34699
+   "streets": 13735,
+   "houses": 71169,
+   "places": 34701,
+   "told": 8055
   },
   {
    "code": "UA-48",
@@ -349,13 +364,14 @@
     "zh": "尼古拉耶夫州"
    },
    "file": "UA-48.mla",
-   "bytes": 484017,
-   "sha256": "21d8c535e19466b9c8f2dd8da9ea795fd98e13da0bd6cffa0523e8c7bc11064d",
-   "date": "2026-12-25",
+   "bytes": 503222,
+   "sha256": "e7edd5fc391b24da0ea98da06208aa04702bba7af46f8a48a5ea54c64e7eb605",
+   "date": "2026-12-27",
    "settlements": 915,
-   "streets": 7666,
-   "houses": 41928,
-   "places": 7174
+   "streets": 7658,
+   "houses": 41930,
+   "places": 7173,
+   "told": 1412
   },
   {
    "code": "UA-51",
@@ -371,13 +387,14 @@
     "zh": "敖德萨州"
    },
    "file": "UA-51.mla",
-   "bytes": 770077,
-   "sha256": "f085530b6b3dfb6b994e55c0b35def5f0fb90611a215581bb73aa23c3d3effe0",
-   "date": "2026-12-23",
+   "bytes": 847702,
+   "sha256": "860a89c2eda4c48e6e457c36b0d1b8db3d0b162fda151741306e478be8be7fcc",
+   "date": "2026-12-27",
    "settlements": 1179,
-   "streets": 10856,
-   "houses": 31599,
-   "places": 16449
+   "streets": 10857,
+   "houses": 31621,
+   "places": 16458,
+   "told": 5380
   },
   {
    "code": "UA-53",
@@ -393,13 +410,14 @@
     "zh": "波尔塔瓦州"
    },
    "file": "UA-53.mla",
-   "bytes": 638049,
-   "sha256": "67d08183d4dbf2bc7c098d3db18442170b1c6b8f405a96c496ad7a9993c6ccbe",
+   "bytes": 682915,
+   "sha256": "7f44d86fc0de5250d23bcc735694de32aebc50da44963b6a48d11a6b9224b9d1",
    "date": "2026-12-17",
    "settlements": 1844,
    "streets": 11281,
    "houses": 25484,
-   "places": 11134
+   "places": 11134,
+   "told": 3484
   },
   {
    "code": "UA-56",
@@ -415,13 +433,14 @@
     "zh": "罗夫诺州"
    },
    "file": "UA-56.mla",
-   "bytes": 366116,
-   "sha256": "7d26661a1d2c3f7333a814b94c5b7fd10c9ec451519303cd501d60799ca3fc05",
-   "date": "2026-12-25",
+   "bytes": 392144,
+   "sha256": "e8286e54bdeb62c8cc075c0638fa81fbb0e008d312c0f626baff649d8ad97dce",
+   "date": "2026-12-27",
    "settlements": 1052,
    "streets": 6043,
-   "houses": 8680,
-   "places": 7914
+   "houses": 8681,
+   "places": 7915,
+   "told": 2022
   },
   {
    "code": "UA-59",
@@ -437,13 +456,14 @@
     "zh": "苏梅州"
    },
    "file": "UA-59.mla",
-   "bytes": 407755,
-   "sha256": "33ab00798973a6f878530b85225f6d9bab1a7896b9f5721ee1bcaa20db7c6a85",
-   "date": "2026-12-17",
+   "bytes": 432544,
+   "sha256": "7921f6260fd495750abd92d879a84494b59085b6f870d56cbf773469ecad8368",
+   "date": "2026-12-27",
    "settlements": 1493,
-   "streets": 5606,
-   "houses": 17902,
-   "places": 7570
+   "streets": 5609,
+   "houses": 18065,
+   "places": 7569,
+   "told": 2213
   },
   {
    "code": "UA-61",
@@ -459,13 +479,14 @@
     "zh": "捷尔诺波尔州"
    },
    "file": "UA-61.mla",
-   "bytes": 460077,
-   "sha256": "a264b1d04f94582108c81a36cba293e2e37ddc4c1bd487c825acdb93699f83a1",
-   "date": "2026-12-13",
+   "bytes": 498388,
+   "sha256": "2b104d61f37bd783b09557eb27b933b4d1f280e72639c690109caca0699bb08e",
+   "date": "2026-12-27",
    "settlements": 1062,
-   "streets": 5551,
-   "houses": 23506,
-   "places": 10547
+   "streets": 5568,
+   "houses": 23523,
+   "places": 10549,
+   "told": 2617
   },
   {
    "code": "UA-63",
@@ -481,13 +502,14 @@
     "zh": "哈尔科夫州"
    },
    "file": "UA-63.mla",
-   "bytes": 1061961,
-   "sha256": "46b66a86021b463b9ed52fd4757a6d4a0329c418836e2fa64d6c4b4cad64a058",
+   "bytes": 1154630,
+   "sha256": "c8cef04c90e9e043966ea4bd78a1a8f9974ddaf9c513533ac012e8d68c565409",
    "date": "2026-12-23",
    "settlements": 1750,
    "streets": 16056,
    "houses": 35602,
-   "places": 23048
+   "places": 23048,
+   "told": 6811
   },
   {
    "code": "UA-65",
@@ -503,13 +525,14 @@
     "zh": "赫尔松州"
    },
    "file": "UA-65.mla",
-   "bytes": 347244,
-   "sha256": "cb732582ca9296ade8849262267fd9d6e3dddbb28b5c014c12b151d96346fe92",
-   "date": "2026-12-25",
-   "settlements": 686,
-   "streets": 4155,
+   "bytes": 369786,
+   "sha256": "bc211c9ae929a6cd522ead96328032d8876891ecc1585daf4ffa290d8f8f456a",
+   "date": "2026-12-27",
+   "settlements": 687,
+   "streets": 4153,
    "houses": 30062,
-   "places": 5467
+   "places": 5472,
+   "told": 1472
   },
   {
    "code": "UA-68",
@@ -525,13 +548,14 @@
     "zh": "赫梅利尼茨基州"
    },
    "file": "UA-68.mla",
-   "bytes": 591284,
-   "sha256": "20c444511987edf7b27d40e12cdc43be5538326f5d9a84482a199ca54207cc3f",
+   "bytes": 622425,
+   "sha256": "0aa9abb0a03a51ed5a76da3990f8492b9bd7f7904ab8e001bcad2c45395837e7",
    "date": "2026-12-17",
    "settlements": 1456,
    "streets": 9310,
    "houses": 42240,
-   "places": 10033
+   "places": 10033,
+   "told": 2579
   },
   {
    "code": "UA-71",
@@ -547,13 +571,14 @@
     "zh": "切尔卡瑟州"
    },
    "file": "UA-71.mla",
-   "bytes": 585613,
-   "sha256": "f042ace51fb5bffe5ad8bb94a3a61fa20e9e6d79798f97bdfc36184441ecff7c",
-   "date": "2026-12-25",
+   "bytes": 619564,
+   "sha256": "ff252ef34dbae36dd672859fe80b55c608e000dfccaf8d1bc14380362364a6ac",
+   "date": "2026-12-27",
    "settlements": 857,
    "streets": 8978,
-   "houses": 33892,
-   "places": 10665
+   "houses": 33893,
+   "places": 10667,
+   "told": 2411
   },
   {
    "code": "UA-74",
@@ -569,13 +594,14 @@
     "zh": "切尔尼戈夫州"
    },
    "file": "UA-74.mla",
-   "bytes": 585625,
-   "sha256": "063c35d95a03f52a09d8614bcb6060d96f0dd3decf33f13c5c90da995c15eb51",
-   "date": "2026-12-23",
+   "bytes": 620290,
+   "sha256": "b0c2121a53f55ba096b265b94248d534647fe24fffbda265bace6146e18fad6d",
+   "date": "2026-12-27",
    "settlements": 1506,
-   "streets": 9304,
-   "houses": 61790,
-   "places": 7153
+   "streets": 9305,
+   "houses": 61873,
+   "places": 7155,
+   "told": 2259
   },
   {
    "code": "UA-77",
@@ -591,13 +617,14 @@
     "zh": "切尔诺夫策州"
    },
    "file": "UA-77.mla",
-   "bytes": 341268,
-   "sha256": "0d5cbce0532e0848f9e1b7c16217decbc0e77a1793bcb1640ddc38e6c43e89b9",
+   "bytes": 359194,
+   "sha256": "277133cd71b15038f2c8c0907ce941d5a597f8ca50d3ac58f1d112bbdc75b275",
    "date": "2026-12-17",
    "settlements": 418,
    "streets": 7021,
    "houses": 13093,
-   "places": 5725
+   "places": 5725,
+   "told": 1560
   }
  ]
 }
